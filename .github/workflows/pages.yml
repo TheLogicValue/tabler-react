@@ -1,0 +1,79 @@
+name: Validar y publicar la demo
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tabler-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  verify:
+    name: Validar biblioteca y demo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            demo/package-lock.json
+
+      - name: Instalar dependencias de la biblioteca y la demo
+        run: |
+          # check:all compila la biblioteca antes de compilar la demo.
+          npm ci --ignore-scripts
+          npm --prefix demo ci --ignore-scripts
+          npx playwright install --with-deps chromium
+
+      - name: Comprobar tipos, documentación, lint, compilación y pruebas de React 18 y 19
+        run: npm run check:all
+
+      - name: Probar la demo compilada en la ruta de GitHub Pages
+        env:
+          DEMO_URL: http://127.0.0.1:5187/tabler-react/
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          ln -s "$GITHUB_WORKSPACE/demo/dist" "$root/tabler-react"
+          python3 -m http.server 5187 --bind 127.0.0.1 --directory "$root" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$DEMO_URL" -o /dev/null
+          npm run test:demo:browser
+
+      - name: Preparar únicamente la demo para Pages
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: demo/dist
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: verify
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: deployment
+        uses: actions/deploy-pages@v5

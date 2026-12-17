@@ -382,7 +382,7 @@ Los pasos se ejecutan en orden y se detienen en el primero que falle. En estos c
 
 `check` utiliza las dependencias ya instaladas. `check:all` y `test:types` necesitan acceso al registro npm para preparar sus consumidores temporales, sin cambiar los `package.json` ni los locks de la biblioteca o la demo. Ambos comandos regeneran los directorios de compilación correspondientes y terminan al completar las comprobaciones.
 
-Puedes utilizarlos antes de un commit o de actualizar la biblioteca en un consumidor. Se ejecutan a petición desde la terminal; no se añaden hooks de Git, acciones de GitHub ni pasos de publicación. Las pruebas visuales y los flujos propios de cada consumidor siguen requiriendo su revisión.
+Puedes utilizarlos antes de un commit o de actualizar la biblioteca en un consumidor. GitHub Actions también ejecuta `npm run check:all` como parte de la validación de la demo. Las pruebas visuales y los flujos propios de cada consumidor siguen requiriendo su revisión.
 
 ## Regresión de seguridad
 
@@ -415,10 +415,19 @@ La prueba de navegador incluye un control positivo inocuo para comprobar que el
 entorno permite ejecutar una URL JavaScript antes de verificar que la biblioteca
 la bloquea. No depende del bloqueo incorporado en React 19.
 
-## Deploy
+## Publicación de la demo en GitHub Pages
 
-The `prepare` script builds the library before packaging. Run `npm run build` to generate the artifacts locally. Both the library and demo use npm with independent `package-lock.json` files.
+El [workflow de la demo](.github/workflows/pages.yml) valida cada push a `develop` y `master` y cada pull request dirigida a `master`. Instala las dependencias de ambos proyectos con sus respectivos locks, ejecuta `npm run check:all` y prueba la demo compilada con Chromium bajo `/tabler-react/`.
 
+Solo una ejecución sobre `master` que supere las comprobaciones publica `demo/dist` en [GitHub Pages](https://thelogicvalue.github.io/tabler-react/). Basta con subir la actualización de `master` al hacer la release. Subir solo una etiqueta no activa la publicación. El workflow conserva la rama `gh-pages` y no publica paquetes en npm.
+
+### Primera activación
+
+1. Sube el workflow a `develop` y comprueba en **Actions → Validar y publicar la demo** que la validación pasa. El paso de publicación se omite en esta rama.
+2. Antes de actualizar `master`, selecciona **GitHub Actions** en [Settings → Pages → Build and deployment → Source](https://github.com/TheLogicValue/tabler-react/settings/pages). Si el entorno `github-pages` restringe los despliegues, comprueba que permite `master` sin aprobación manual.
+3. Tras subir la release a `master`, comprueba el despliegue en **Actions** y abre la demo desde el enlace del entorno `github-pages`.
+
+Para repetir la publicación, abre **Actions → Validar y publicar la demo → Run workflow** y selecciona `master`. La ejecución vuelve a validar el código antes de desplegar.
 
 ## License
 

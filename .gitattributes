@@ -1,0 +1,4 @@
+# Los generadores comparan estos archivos con JSON terminado en LF.
+demo/src/library-exports.json text eol=lf
+demo/src/component-docs-index.json text eol=lf
+demo/src/docs/generated/*.json text eol=lf
