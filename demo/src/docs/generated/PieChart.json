@@ -116,10 +116,10 @@
     {
       "name": "echarts-for-react",
       "role": "Dependencia de la biblioteca",
-      "libraryRange": "^3.0.2",
-      "libraryVersion": "3.0.6",
-      "demoVersion": "3.0.6",
-      "demoRange": "3.0.6"
+      "libraryRange": "^3.1.0",
+      "libraryVersion": "3.1.0",
+      "demoVersion": "3.1.0",
+      "demoRange": "3.1.0"
     }
   ],
   "guide": {

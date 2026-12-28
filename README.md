@@ -1,10 +1,10 @@
 # Tabler React
 
-Última actualización: **28/12/2026**. Versión de la biblioteca: **2.0.0**, según el campo `version` de [package.json](./package.json).
+Versión de la biblioteca **2.0.1** según [package.json](./package.json). Última actualización del 28/12/2026.
 
 > React implementation of the [Tabler Dashboard UI Kit](https://github.com/tabler/tabler)
 
-[![Versión de package.json](https://img.shields.io/badge/version-2.0.0-blue)](./package.json) ![Tipos TypeScript](https://img.shields.io/badge/types-TypeScript-blue.svg)
+[![Versión de package.json](https://img.shields.io/badge/version-2.0.1-blue)](./package.json) ![Tipos TypeScript](https://img.shields.io/badge/types-TypeScript-blue.svg)
 
 ## Install
 
@@ -320,7 +320,7 @@ AGGridTable, AGGridPagination, Table y sus cinco subcomponentes, los cinco gráf
 
 AGGridPagination evita accesos a una API o unos tamaños todavía ausentes, permite alcanzar lastPage y corrige el desplazamiento de filas al ir a la última página. Sus controles son botones nativos que no envían formularios. El consumidor sigue sincronizando el paginador con sus filtros y datos. Table mantiene sus atributos HTML y deja de enviar headeritems/bodyitems al DOM como atributos.
 
-Los gráficos comprueban la opción generada contra EChartsOption y reutilizan los tipos de sus series y callbacks. BarChart conserva el contrato heredado de apilado, LineChart recibe un array en el tooltip y RadarChart recibe los valores del perfil. Las propiedades públicas conservan su alcance: no se añade reenvío de opciones que el wrapper no utilizaba. Las pruebas comprueban la frontera con ReactECharts y representan las cinco variantes en SVG con el motor real de ECharts. `src/echarts-react-jsx.d.ts` aporta únicamente el alias JSX.Element que aún referencia echarts-for-react 3 durante la comprobación con los tipos de React 19; no añade código de ejecución y mantiene skipLibCheck=false.
+Los gráficos comprueban la opción generada contra EChartsOption y reutilizan los tipos de sus series y callbacks. BarChart conserva el contrato heredado de apilado, LineChart recibe un array en el tooltip y RadarChart recibe los valores del perfil. Cada componente sigue exponiendo las mismas propiedades. Las pruebas representan las cinco variantes en SVG con el motor real de ECharts. Desde la versión 3.1.0, `echarts-for-react` declara el retorno de `render()` como `React.ReactElement`. Esto permite comprobar los tipos de React 19 con `skipLibCheck=false` sin declarar un alias global para `JSX.Element`.
 
 colors, Tooltip, Tag con List/AddOn, Stamp, Progress con Bar, Loader/LoaderZone/LoaderNoData y Dimmer con Content también utilizan TypeScript. Los eventos y referencias de Tag describen la raíz real; Tooltip conserva las referencias y los eventos del disparador con React 18 y 19. Se mantienen las 97 entradas de la paleta y su mutabilidad.
 
@@ -407,7 +407,8 @@ CSS y contención de rutas del generador de documentación. `check:all` añade c
 reales en Chromium, con React 19 y con el consumidor temporal React 18, en SSR,
 renderizado en cliente e hidratación, incluidos los menús nativos y de routing.
 
-Instala el navegador una vez con `npx playwright install chromium`. También puedes
+Instala el navegador con `npx playwright install chromium`. Si actualizas Playwright,
+repite el comando para instalar la versión de Chromium correspondiente. También puedes
 usar Chrome instalado estableciendo `PLAYWRIGHT_CHANNEL=chrome`. Para ejecutar
 solo la compilación y las comprobaciones de navegador con la versión React local:
 

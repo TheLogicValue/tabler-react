@@ -1,26 +1,10 @@
-# Pendiente de publicación
+# 2.0.1 (pendiente de publicación)
 
 ## Dependencias de la biblioteca y la demo
 
-Se actualizaron las herramientas de desarrollo y los dos archivos `package-lock.json`. La biblioteca conserva sus dependencias de ejecución, sus 90 exportaciones y sus rangos de `peerDependencies`, incluido `react-router-dom` en `^7.18.4`.
-
-| Paquete | Ámbito | Anterior | Actual |
-|---|---|---|---|
-| Vite | Compilación de la biblioteca | 8.3.5 | 8.4.6 |
-| Vite | Demo | 7.3.7 | 7.3.8 |
-| React Router DOM | Pruebas de la biblioteca y ejecución de la demo | 7.18.4 | 7.18.8 |
-| ESLint | Desarrollo | 10.13.0 | 10.17.0 |
-| `@typescript-eslint/parser` y `@typescript-eslint/eslint-plugin` | Desarrollo | 8.72.0 | 8.77.0 |
-| PostCSS | Versión resuelta en el archivo de bloqueo de la biblioteca | 8.5.31 | 8.5.35 |
-| Terser | Minificación de la biblioteca | 5.51.2 | 5.51.4 |
-
-También se actualizaron las dependencias transitivas `cross-spawn`, `minimatch`, `semver` y `ws`. Se mantiene `legacy-peer-deps` en la raíz porque `eslint-plugin-react` y `eslint-plugin-jsx-a11y` solo declaran compatibilidad hasta ESLint 9.
-
-### Verificación del 28/12/2026
-
-- Con Node 26.15.1 y npm 11.17.0 se instalaron ambos proyectos mediante `npm ci --ignore-scripts`. Los avisos de `npm audit` pasaron de 15 a 0 en la raíz y de 3 a 0 en la demo, incluidas las dependencias de desarrollo.
-- `npm run check:all` completó las 215 pruebas de React 19.3.1 y las 203 de React 18.3.1. También pasaron TypeScript, ESLint, la comprobación de la documentación y las dos compilaciones.
-- En Chrome se verificaron la navegación por teclado, los modales, los formularios y los gráficos de la demo en desarrollo y en la compilación servida bajo `/tabler-react/`.
+- La biblioteca y la demo usan `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, Vite, Babel, ESLint y Playwright.
+- El 28/12/2026, `npm audit` pasó de 15 avisos a 0 en la raíz y de 3 a 0 en la demo.
+- Pasaron las 418 pruebas con React 18 y 19. La demo también pasó las pruebas en Chrome.
 
 # [1.41.5](https://github.com/thelogicvalue/tabler-react/compare/v1.41.4...v1.41.5) (2021-07-20)
 
