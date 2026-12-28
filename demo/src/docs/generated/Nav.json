@@ -379,7 +379,7 @@
     "summary": "Navegación horizontal o vertical con elementos y submenús.",
     "behavior": [
       "Se puede componer con Nav.Item o construir desde itemsObjects. La prioridad es items, itemsObjects y children, según sus valores verdaderos.",
-      "Los submenús horizontales utilizan posicionamiento flotante; los verticales permanecen en el flujo.",
+      "Los submenús horizontales utilizan posicionamiento flotante y los verticales permanecen en el flujo. Las acciones sin destino ni raíz personalizada usan botones que admiten Intro y Espacio.",
       "Los destinos y el router pertenecen al consumidor; consulta los campos de Nav.Item para la composición elegida. Nav.Link usa href con una raíz a y to con una raíz personalizada; Nav.SubItem y Nav.SubmenuItem conservan el reenvío heredado de to: aporta LinkComponent para navegar con el router.",
       "Nav.Item llama onClick() sin argumentos; Nav.SubItem entrega el evento al callback. useExact conserva el atributo exact heredado en la raíz personalizada: adapta ese atributo si utilizas React Router 7.",
       "routerContextComponentType recibe callback. Un adaptador con useLocation y RouterContextProvider permite actualizar el elemento activo de itemsObjects al cambiar pathname. active=true tiene prioridad; la coincidencia automática compara el destino y los subdestinos completos."

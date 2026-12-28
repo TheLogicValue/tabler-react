@@ -3,7 +3,7 @@ import cn from "classnames";
 import Button from "../Button/Button.react";
 import Icon from "../Icon";
 
-import { FloatingReference } from "../../helpers/Floating.react";
+import { FloatingReference, useFloatingReferenceContext } from "../../helpers/Floating.react";
 
 export type DropdownTriggerProps = {
   readonly children?: React.ReactNode;
@@ -59,6 +59,11 @@ function DropdownTrigger({
   onClick,
   rootRef,
 }: DropdownTriggerProps): React.ReactNode {
+  const context = useFloatingReferenceContext();
+  const handleClick: React.MouseEventHandler<HTMLButtonElement> = event => {
+    onClick?.(event);
+    if (!event.defaultPrevented) context?.onToggle?.();
+  };
   const classes = cn(
     { "dropdown-toggle": toggle, "nav-link-item": isNavLink },
     className
@@ -79,7 +84,7 @@ function DropdownTrigger({
   return type === "link" ? (
     <FloatingReference rootRef={rootRef}>
       {({ ref, open }) => (
-        <button type="button" className={cn("tabler-action tabler-dropdown-trigger", classes, { show: open })} onClick={onClick} ref={ref} aria-expanded={open ?? undefined} aria-haspopup="true" aria-label={!value && !children ? "Open menu" : undefined}>
+        <button type="button" className={cn("tabler-action tabler-dropdown-trigger", classes, { show: open })} onClick={handleClick} ref={ref} aria-expanded={open ?? undefined} aria-haspopup="true" aria-label={!value && !children ? "Open menu" : undefined}>
           {childrenFragment}
         </button>
       )}
@@ -93,7 +98,7 @@ function DropdownTrigger({
           color={color}
           isDropdownToggle
           isOption={isOption}
-          onClick={onClick}
+          onClick={handleClick}
           rootRef={ref}
           aria-expanded={open ?? undefined}
           aria-haspopup="true"

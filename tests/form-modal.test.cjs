@@ -59,9 +59,21 @@ test('Los wrappers de formulario mantienen las etiquetas, campos y envío explí
   ])
   assert.match(html, /<form class="card"/)
   assert.match(html, /<div class="card-title">Acceso<\/div>/)
-  assert.match(html, /<label class="form-label">Nombre<\/label>/)
+  assert.match(html, /<label class="form-label" for="([^"]+)">Nombre<\/label><input id="\1"/)
   assert.match(html, /class="custom-control-label">Acepto/)
   assert.match(html, /type="submit">Entrar<\/button>/)
+})
+
+test('Los campos conservan los id del consumidor y las etiquetas automáticas al renderizar en servidor', () => {
+  for (const Field of [Form.Input, Form.Select, Form.Textarea]) {
+    assert.match(render(Field, { label: 'Campo', id: 'campo' }), /for="campo">Campo<\/label><\w+ id="campo"/)
+    const group = render(Form.Group, { label: 'Campo' }, React.createElement(Field))
+    assert.match(group, /for="([^"]+)">Campo<\/label><\w+ id="\1"/)
+  }
+  const select = render(Form.Group, { label: 'País', htmlFor: 'pais' },
+    React.createElement(Form.SelectReact, { inputId: 'pais', options: [] }))
+  assert.match(select, /for="pais"/)
+  assert.match(select, /<input\b[^>]*id="pais"[^>]*disabled/)
 })
 
 test('Modal conserva estados, acciones, visibilidad y tamaños; ModalDoc admite un documento vacío', () => {

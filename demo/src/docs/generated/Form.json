@@ -99,6 +99,12 @@
           "description": ""
         },
         {
+          "name": "htmlFor",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
+        {
           "name": "isRequired",
           "type": "boolean",
           "optional": true,
@@ -125,6 +131,12 @@
       "name": "Label",
       "source": "src/components/Form/FormLabel.react.tsx",
       "props": [
+        {
+          "name": "htmlFor",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
         {
           "name": "children",
           "type": "React.ReactNode",
@@ -182,6 +194,12 @@
       "name": "Input",
       "source": "src/components/Form/FormInput.react.tsx",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
         {
           "name": "className",
           "type": "string",
@@ -501,6 +519,12 @@
       "name": "Textarea",
       "source": "src/components/Form/FormTextarea.react.tsx",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
         {
           "name": "className",
           "type": "string",
@@ -915,6 +939,12 @@
       "source": "src/components/Form/FormSelect.react.tsx",
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
+        {
           "name": "children",
           "type": "React.ReactNode",
           "optional": true,
@@ -1049,6 +1079,12 @@
       "name": "SelectReact",
       "source": "src/components/Form/FormSelectReact.react.tsx",
       "props": [
+        {
+          "name": "inputId",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
         {
           "name": "options",
           "type": "SelectProps<Option, IsMulti, Group>[\"options\"]",
@@ -1666,6 +1702,18 @@
           "description": ""
         },
         {
+          "name": "getOptionValue",
+          "type": "SelectProps<Option | SelectAllOption, true>[\"getOptionValue\"]",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "isOptionDisabled",
+          "type": "SelectProps<Option | SelectAllOption, true>[\"isOptionDisabled\"]",
+          "optional": true,
+          "description": ""
+        },
+        {
           "name": "onChange",
           "type": "(value: readonly Option[], action: ActionMeta<Option | SelectAllOption>) => void",
           "optional": false,
@@ -2211,7 +2259,7 @@
           "type": "number",
           "optional": true,
           "description": "",
-          "default": "new Date().getFullYear()"
+          "default": "new Date().getUTCFullYear()"
         },
         {
           "name": "format",
@@ -2304,15 +2352,15 @@
       "Form.Input/Checkbox/Select utilizan eventos del campo. Form.SelectReact se basa en react-select y devuelve el valor seleccionado en su onChange.",
       "Consulta la API de cada subcomponente, especialmente Form.SelectReact, que tiene opciones diferentes de un select nativo.",
       "autoComplete vale off por defecto tanto en React 18 como en React 19; puede establecerse en on. Se usa un valor por defecto del parámetro, en lugar de defaultProps de una función.",
-      "Form.Group prioriza inputProps sobre children. labelLeft distribuye la etiqueta y el campo en dos columnas. La etiqueta es visual: no crea una asociación htmlFor/id automáticamente.",
-      "Los eventos de los campos se tipan con su elemento real (input, textarea o select). value nativo admite texto o números; para marcar casillas utiliza checked. Form.Input no reenvía atributos arbitrarios como id.",
+      "Form.Group prioriza inputProps sobre children. labelLeft distribuye la etiqueta y el campo en dos columnas. Una etiqueta de texto se asocia al campo individual Input, Textarea o Select. Usa htmlFor para identificar el campo en composiciones más complejas.",
+      "Los eventos de los campos se tipan con su elemento real (input, textarea o select). value nativo admite texto o números; para marcar casillas utiliza checked. Form.Input, Form.Select y Form.Textarea admiten id. Si llevan label, generan un identificador cuando falta. Form.Label admite htmlFor.",
       "Form.Ratio admite value y onChange juntos o un defaultValue sin onChange; el número de la derecha refleja el rango. Form.Switch conecta su ref al input con React 18 y 19. Form.FileInput conserva el nombre y vuelve a la etiqueta inicial si recibe una selección vacía.",
       "Form.Select admite un array de cadenas cuando multiple=true. La propiedad readOnly se conserva en el HTML heredado, pero un select nativo no ofrece ese modo: utiliza disabled si necesitas bloquearlo.",
       "Form.SelectReact conserva los tipos de opciones de react-select: onChange recibe una opción (o null) en modo simple y un array en modo múltiple, seguido de ActionMeta. selectRef apunta a la instancia de react-select. isDisabled, isClearable e isMulti controlan estos estados; disabled, clearable y multiple son opciones heredadas que no sustituyen a las anteriores.",
-      "Form.SelectReact coloca el menú en menuTarget o document.body y usa isFixedMenu para posicionamiento fijo. Requiere un navegador. Sus styles, components y classNamePrefix están fijados por el wrapper; los que aporte el consumidor no los sustituyen. En modo deshabilitado muestra disabledValue, por defecto -, y deja vacía la selección visual.",
-      "Form.SelectMultiple requiere options, value y onChange. Añade Seleccionar todos y devuelve solo las opciones del consumidor; ActionMeta puede identificar el marcador interno <SELECT_ALL>. Conserva los objetos originales y el estado lo mantiene el consumidor.",
-      "Form.DatePicker es el selector heredado con tres selects, distinto del DatePicker desplegable. defaultDate solo inicializa el estado; format utiliza dd/mm/yyyy en el orden deseado. Conserva las lecturas UTC y los cambios locales de Date, incluidos sus desbordamientos al cambiar de mes. Los selects están controlados sin selected en cada option.",
-      "Form.Textarea mantiene el nombre maxlength y la prioridad value || children heredada. Form.Help solo emite los atributos data del popover: el consumidor aporta su activación."
+      "Form.SelectReact coloca el menú en menuTarget o document.body y usa isFixedMenu para posicionamiento fijo. En servidor representa un campo deshabilitado. Al hidratarlo, el selector toma el valor del consumidor. Sus styles, components y classNamePrefix están fijados por el wrapper; los que aporte el consumidor no los sustituyen. En modo deshabilitado muestra disabledValue, por defecto -, y deja vacía la selección visual.",
+      "Form.SelectMultiple requiere options, value y onChange. Seleccionar todos respeta isOptionDisabled o el indicador isDisabled de cada opción y conserva las opciones bloqueadas que ya estaban seleccionadas. ActionMeta puede identificar el marcador interno <SELECT_ALL>. Conserva los objetos originales y el estado lo mantiene el consumidor.",
+      "Form.DatePicker es el selector heredado con tres selects, distinto del DatePicker desplegable. defaultDate solo inicializa el estado; format utiliza dd/mm/yyyy en el orden deseado. Lee y actualiza la fecha en UTC. Al cambiar de mes o año ajusta el día al último válido del mes de destino.",
+      "Form.Textarea mantiene el nombre maxlength y acepta value vacío o cero. Solo usa children si value es null o undefined. El consumidor activa el popover de Form.Help."
     ],
     "example": "<Form autoComplete=\"off\" onSubmit={event => event.preventDefault()}>\n  <Form.Group label=\"Nombre\">\n    <Form.Input name=\"name\" value={name} onChange={event => setName(event.target.value)} />\n  </Form.Group>\n  <Button type=\"submit\" color=\"primary\">Guardar</Button>\n</Form>",
     "examples": [

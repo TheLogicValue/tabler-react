@@ -37,7 +37,7 @@ export default function FormView() {
     <Scenario title="Configuración de una cartera" description="Edita los campos, busca una clasificación y selecciona una fecha. La fecha admite como máximo hoy, tanto al escribir como al seleccionar. Guardar valida el formulario y muestra sus valores; no se envía nada a un servidor." components={['Form', 'DatePicker', 'Button', 'Alert']}>
       <Form onSubmit={save}>
         <div className="form-group"><label className="field-label">Nombre de la cartera<Form.Input name="portfolioName" value={name} onChange={e => setName(e.target.value)} placeholder="Nombre de prueba" invalid={!!error && !name.trim()} /></label></div>
-        <Form.Group label="Clasificación (react-select)"><Form.SelectReact inputId="demo-classification" aria-label="Clasificación de la cartera" value={category} onChange={setCategory} options={categoryOptions} isClearable placeholder="Busca una clasificación…" /></Form.Group>
+        <Form.Group label="Clasificación (react-select)" htmlFor="demo-classification"><Form.SelectReact inputId="demo-classification" aria-label="Clasificación de la cartera" value={category} onChange={setCategory} options={categoryOptions} isClearable placeholder="Busca una clasificación…" /></Form.Group>
         <div className="form-group"><label className="field-label">Fecha de referencia<DatePicker ref={dateRef} date={initialDate} dateIni={initialDate} today fromMonth={new Date(2025, 0, 1)} toMonth={new Date(2026, 11, 31)} /></label></div>
         <Form.Group><Form.Checkbox name="enabled" label="Incluir la cartera en el informe" checked={enabled} onChange={e => setEnabled(e.target.checked)} /></Form.Group>
         {error && <Alert type="danger">{error}</Alert>}

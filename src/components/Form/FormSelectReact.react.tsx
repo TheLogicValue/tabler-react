@@ -2,11 +2,19 @@ import React from "react";
 import cn from "classnames";
 import Select from 'react-select';
 import type { Props as SelectProps, GroupBase, SelectInstance, StylesConfig, CommonProps } from 'react-select';
+
+// The bundled Emotion cache needs the DOM. Keep the server and the first
+// hydration pass identical, without delaying a normal client-only mount.
+const subscribe = () => () => {};
+const clientSnapshot = () => typeof document !== 'undefined';
+const serverSnapshot = () => false;
+
 export type FormSelectOption = {
   readonly value: string | number;
   readonly label: string;
 };
 export type FormSelectReactProps<Option = FormSelectOption, IsMulti extends boolean = false, Group extends GroupBase<Option> = GroupBase<Option>> = SelectProps<Option, IsMulti, Group> & {
+  readonly inputId?: string;
   readonly options?: SelectProps<Option, IsMulti, Group>["options"];
   readonly value?: SelectProps<Option, IsMulti, Group>["value"];
   readonly defaultValue?: SelectProps<Option, IsMulti, Group>["defaultValue"];
@@ -108,6 +116,11 @@ function FormSelectReact<Option = FormSelectOption, IsMulti extends boolean = fa
     "is-invalid": invalid || !!error,
     "state-invalid": cross || !!error
   }, className);
+  const canRenderSelect = React.useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
+  if (!canRenderSelect) {
+    return <input id={props.inputId} className={classes} disabled aria-label={props['aria-label']}
+      aria-labelledby={props['aria-labelledby']} placeholder={typeof placeholder === 'string' ? placeholder : undefined} />;
+  }
   const customStyles: StylesConfig<Option, IsMulti, Group> = {
     option: (provided, state) => ({
       ...provided,
@@ -157,7 +170,7 @@ function FormSelectReact<Option = FormSelectOption, IsMulti extends boolean = fa
       selectProps,
       setValue,
       emotion
-    }} name={name} value={isDisabled ? null : value} defaultValue={defaultValue} onChange={onChange} menuIsOpen={menuIsOpen} onBlur={onBlur} menuPortalTarget={menuTarget ?? document.body} menuPosition={isFixedMenu ? 'fixed' : 'absolute'} menuPlacement={menuPlacement} onMenuOpen={onMenuOpen} onMenuClose={onMenuClose} closeMenuOnScroll={closeMenuOnScroll} className={classes} classNamePrefix="react-select" isMulti={isMulti} isClearable={isClearable} isDisabled={isDisabled} isLoading={isLoading} options={options} placeholder={isDisabled ? disabledValue : placeholder} ref={selectRef} components={{
+    }} name={name} value={isDisabled ? null : value} defaultValue={defaultValue} onChange={onChange} menuIsOpen={menuIsOpen} onBlur={onBlur} menuPortalTarget={menuTarget ?? (typeof document === 'undefined' ? undefined : document.body)} menuPosition={isFixedMenu ? 'fixed' : 'absolute'} menuPlacement={menuPlacement} onMenuOpen={onMenuOpen} onMenuClose={onMenuClose} closeMenuOnScroll={closeMenuOnScroll} className={classes} classNamePrefix="react-select" isMulti={isMulti} isClearable={isClearable} isDisabled={isDisabled} isLoading={isLoading} options={options} placeholder={isDisabled ? disabledValue : placeholder} ref={selectRef} components={{
       MultiValueContainer: () => null,
       DropdownIndicator: () => null,
       IndicatorSeparator: () => null

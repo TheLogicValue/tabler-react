@@ -1,6 +1,6 @@
 # Tabler React
 
-Última actualización: **23/10/2026**. Versión de la biblioteca: **2.0.0**, según el campo `version` de [package.json](./package.json).
+Última actualización: **28/12/2026**. Versión de la biblioteca: **2.0.0**, según el campo `version` de [package.json](./package.json).
 
 > React implementation of the [Tabler Dashboard UI Kit](https://github.com/tabler/tabler)
 
@@ -178,7 +178,7 @@ Los enlaces de ejemplo se mantienen en `demo/src/data.js` únicamente cuando exi
 
 La cobertura de un componente en la demo no certifica todas sus variantes ni sustituye las pruebas funcionales del consumidor. Los errores reales de renderizado se muestran en pantalla; el error de carga de la vista de gráficos es intencional.
 
-La demo configura un motor modular de ECharts para los componentes LineChart, BarChart, PieChart, DoughnutChart y RadarChart. Esta configuración pertenece al consumidor de ejemplo; la biblioteca publicada conserva su dependencia normal de `echarts-for-react`.
+La demo carga el motor modular de ECharts al mostrar el primer gráfico. La biblioteca conserva su dependencia de `echarts-for-react` y admite el renderizado del contenedor de cada gráfico desde las entradas ESM y CommonJS. `LineChart` y `BarChart` retiran las series eliminadas al actualizar sus datos. Sin `getLegend`, `LineChart` conserva la selección del usuario.
 
 La compilación separa React, ECharts y su renderer para permitir su caché independiente. AG Grid 32 se distribuye como un módulo generado grande: queda aislado en `vendor-ag-grid` y se carga al entrar en «Tablas y datos». `demo/scripts/bundle-budget.mjs` hace fallar la compilación si cualquier archivo JavaScript supera 500 kB, con una excepción explícita de 1 MB para ese único vendor. El umbral general de aviso de Vite se ajusta a esa excepción; el resto de archivos sigue sujeto al presupuesto más estricto. La demo descarta únicamente el aviso de directiva `use client` de React Router, que no se aplica a esta SPA de cliente.
 
@@ -256,7 +256,7 @@ Las pruebas DOM verifican apertura, cierre, callbacks, referencias, las quince p
 
 ## Calendario y compatibilidad de fechas
 
-DatePicker utiliza `react-day-picker` 10 y `date-fns` 4. Se conservan las propiedades `date`, `dateIni`, `today`, `previousDay`, `lastDate`, `isHistoric`, `disabled`, `fromMonth` y `toMonth`, además de la referencia pública `value`/`reset` y el formato de entrada `dd/MM/yyyy`.
+DatePicker utiliza `react-day-picker` 10 y `date-fns` 4. Se conservan las propiedades `date`, `dateIni`, `today`, `previousDay`, `lastDate`, `isHistoric`, `disabled`, `fromMonth` y `toMonth`, además de la referencia pública `value`/`reset` y el formato de entrada `dd/MM/yyyy`. La validación exige cuatro dígitos para el año, tanto en el campo como en `ref.current.value`.
 
 El wrapper traduce `fromMonth`/`toMonth` a los límites de navegación nuevos y utiliza el foco automático de DayPicker 10. Las fechas se mantienen en la zona local, como en DayPicker 8; no se fuerza un desfase fijo de UTC. El restablecimiento actualiza el campo y la selección del calendario.
 
@@ -274,7 +274,7 @@ El consumidor aporta `AgGridReact`, los datos, las definiciones de columna y la 
 
 Las opciones nativas, como `pinnedTopRowData`, `rowHeight`, `onPaginationChanged`, `postSortRows` y `overlayLoadingTemplate`, se entregan a AG Grid. `onGridReady`, `onRowClicked` y `onCellClicked` se conservan junto con los alias del wrapper; `onRowClick` recibe los datos de la fila y `onCellClick` recibe el evento completo. El alias `onGrid` recibe el evento de tabla preparada. Si se proporcionan un alias y su callback nativo, se ejecutan ambos.
 
-`sortable`, `resizable` y `suppressMovable` se aplican como valores predeterminados de columna cuando se proporcionan. Las opciones explícitas de `defaultColDef` tienen prioridad sobre esos valores y las propiedades de cada columna tienen la prioridad final. La selección predeterminada utiliza `mode: 'singleRow'`; para selección múltiple se utiliza `'multiRow'`.
+`sortable`, `resizable` y `suppressMovable` se aplican como valores predeterminados de columna cuando se proporcionan. Las opciones explícitas de `defaultColDef` tienen prioridad sobre esos valores y las propiedades de cada columna tienen la prioridad final. Los grupos nativos mantienen `children` cuando no se especifica `subItems`. La selección predeterminada utiliza `mode: 'singleRow'`; para selección múltiple se utiliza `'multiRow'`.
 
 Cada tabla mantiene su propio buscador y la limpieza funciona también sin buscador. Se conservan los identificadores heredados `searcher` y `clearDataTables` por compatibilidad con consumidores existentes; el wrapper no los utiliza para localizar controles globalmente. Para nuevos estilos utiliza `.ag-grid-search`; si necesitas pulsar el botón oculto desde fuera, limita la consulta al contenedor de la tabla correspondiente. Los consumidores que consulten los identificadores globalmente todavía deben revisar su integración cuando muestran varias tablas.
 
@@ -310,9 +310,9 @@ Este bloque corrige además tres comportamientos: cerrar una alerta dentro de un
 
 Site.Wrapper conserva la consulta inicial de `window.innerWidth`, por lo que requiere un navegador. Con `vertical`, la barra lateral se activa desde 992 px; la cabecera horizontal se utiliza por debajo. Las pruebas verifican la alternancia, la limpieza de listeners, las notificaciones, el menú de cuenta y los cambios de ruta con React 18 y 19. Las pruebas y las fichas no añaden cobertura visual a componentes que aún no tienen un ejemplo interactivo en la demo.
 
-Form y sus 28 subcomponentes, FormCard, FormTextInput y FormCheckboxInput también utilizan TypeScript. Los eventos describen el elemento real de cada campo. Form.SelectReact reutiliza los contratos genéricos de react-select para conservar el tipo de las opciones; Form.SelectMultiple recibe arrays de opciones y un callback con sus metadatos. Form.Ratio distingue el uso controlado del uso con defaultValue. Se mantienen las propiedades, las clases y las limitaciones documentadas, incluido maxlength de Form.Textarea.
+Form y sus 28 subcomponentes, FormCard, FormTextInput y FormCheckboxInput también utilizan TypeScript. Los eventos describen el elemento real de cada campo. Form.SelectReact reutiliza los contratos genéricos de react-select para conservar el tipo de las opciones; Form.SelectMultiple recibe arrays de opciones y un callback con sus metadatos. Form.Ratio distingue el uso controlado del uso con defaultValue. `Form.Textarea` conserva `maxlength` y admite `value=""` y `value={0}`. `Form.SelectMultiple` respeta las opciones deshabilitadas al seleccionar o deseleccionar todo. En servidor `Form.SelectReact` genera un campo deshabilitado y activa el selector tras la hidratación.
 
-DatePicker expone en las fuentes DatePickerProps y DatePickerHandle para su referencia value/reset, sin cambiar las restricciones, las fechas locales ni el foco del calendario. El antiguo Form.DatePicker continúa siendo otro componente: utiliza tres selectores y conserva sus lecturas UTC y cambios locales de Date. Se ha trasladado selected a los valores de los selects para eliminar los avisos de React. Form usa autoComplete="off" por defecto también con React 19, FileInput admite una selección vacía y la referencia de Form.Switch funciona con React 18 y 19.
+DatePicker expone en las fuentes DatePickerProps y DatePickerHandle para su referencia value/reset, sin cambiar las restricciones, las fechas locales ni el foco del calendario. El componente independiente `Form.DatePicker` utiliza tres selectores. Lee y modifica la fecha en UTC y ajusta el día al último válido cuando cambia de mes o año. Form usa autoComplete="off" por defecto también con React 19, FileInput admite una selección vacía y la referencia de Form.Switch funciona con React 18 y 19.
 
 Los modales públicos Modal, ModalDoc, ModalSplash y useModal, la familia de pestañas Tab/Tabs/TabbedHeader/TabbedContainer/useTabs y los iconos Error/Success están migrados. Se conservan los estados, acciones y callbacks; ModalDoc admite también una lista vacía tras filtrar sus secciones. La visibilidad, el foco y Escape de los modales siguen correspondiendo a la integración consumidora, como en los ejemplos de la demo. Las fichas y las pruebas incluyen los contratos de este bloque; el extractor reconoce además los valores predeterminados estáticos de las clases.
 
@@ -336,7 +336,7 @@ BlogCard, ContactCard, DoubleCard, ProgressCard, StampCard, StatsCard, StoreCard
 
 La familia Timeline está migrada con Item, ItemTime, ItemBadge, ItemTitle e ItemDescription. Se mantienen sus condiciones de título, descripción, insignia, hora y contenido. Las fichas documentan las limitaciones heredadas, incluida la repetición de children cuando se utiliza una cadena, className sin efecto en PricingCard/GalleryCard.Details y las propiedades antiguas sin uso de BlogCard. Se corrige únicamente la URL CSS incompleta del avatar de BlogCard en ambas disposiciones. Las pruebas verifican composición, callbacks, enlaces y pestañas con React 18 y 19; la demo y su cobertura visual siguen siendo independientes de la migración de tipos.
 
-Las once plantillas públicas también están migradas: StandaloneFormPage, DefaultErrorPage, las seis páginas de error y las tres páginas de cuenta LoginPage, RegisterPage y ForgotPasswordPage. Sus propiedades, valores, textos parciales y eventos se comprueban en las fuentes. Se conserva LoginPageForm como implementación del export LoginPage. RegisterPage y ForgotPasswordPage mantienen el filtro por touched; LoginPage muestra los errores directamente y permite children después del formulario. values.terms sigue siendo el value textual del checkbox, sin controlar checked. action de las páginas de error cambia el texto del botón que vuelve al historial, no su destino. Las fichas reflejan estos límites y las pruebas comprueban entradas, selección, envío y navegación con React 18 y 19.
+Las once plantillas públicas también están migradas: StandaloneFormPage, DefaultErrorPage, las seis páginas de error y las tres páginas de cuenta LoginPage, RegisterPage y ForgotPasswordPage. Sus propiedades, valores, textos parciales y eventos se comprueban en las fuentes. `LoginPage` y `RegisterPage` usan `method="post"` por defecto. Si gestionas el envío con JavaScript, llama a `event.preventDefault()` dentro de `onSubmit`. Cada etiqueta de texto se asocia a su campo mediante un identificador explícito o generado por React. RegisterPage y ForgotPasswordPage mantienen el filtro por touched; LoginPage muestra los errores directamente y permite children después del formulario. values.terms sigue siendo el value textual del checkbox, sin controlar checked. action de las páginas de error cambia el texto del botón que vuelve al historial, no su destino. Las fichas reflejan estos límites y las pruebas comprueban entradas, selección, envío y navegación con React 18 y 19.
 
 ```sh
 # Comprueba toda la biblioteca y los contratos de prueba, sin generar archivos.

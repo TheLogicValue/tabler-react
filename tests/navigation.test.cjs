@@ -27,7 +27,7 @@ test('List conserva sus tres subcomponentes y la opción heredada seperated', ()
 
 test('Nav conserva items activos, submenús, prioridades y enlaces personalizados', () => {
   const html = render(Nav, { itemsObjects: [{ value: 'Inicio', to: '/', active: true }, { value: 'Más', subItems: [{ value: 'Detalle', to: '/details' }] }] })
-  assert.equal(html, '<ul class="nav nav-tabs"><li class="nav-item"><a class="nav-link-item active" href="/"><span class="nav-link-title">Inicio</span></a></li><li class="nav-item"><a class="nav-link-item"><span class="nav-link-title">Más</span><i class="fe fe-chevron-down text-right"></i></a></li></ul>')
+  assert.equal(html, '<ul class="nav nav-tabs"><li class="nav-item"><a class="nav-link-item active" href="/"><span class="nav-link-title">Inicio</span></a></li><li class="nav-item"><button type="button" class="tabler-action nav-link-item" aria-expanded="false"><span class="nav-link-title">Más</span><i class="fe fe-chevron-down text-right"></i></button></li></ul>')
   assert.equal(render(Nav, { items: React.createElement('li', null, 'Directo'), itemsObjects: [{ value: 'Ignorado' }] }, 'Ignorado'), '<ul class="nav nav-tabs"><li>Directo</li></ul>')
   assert.equal(render(Nav.Submenu, { className: 'consumer' }, 'Submenú'), '<div class="nav nav-submenu consumer">Submenú</div>')
   let received

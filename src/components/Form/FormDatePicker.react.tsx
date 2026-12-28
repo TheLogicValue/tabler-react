@@ -17,12 +17,18 @@ type State = {
 };
 type DateComponents = Record<string, React.ReactNode>;
 type ChangeTypes = "mm" | "yyyy" | "dd";
+function daysInMonth(date: Date): number {
+  const end = new Date(date);
+  end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  return end.getUTCDate();
+}
+
 class FormDatePicker extends React.PureComponent<FormDatePickerProps, State> {
   static displayName = "Form.DatePicker";
   static defaultProps = {
     monthLabels: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     minYear: 1897,
-    maxYear: new Date().getFullYear(),
+    maxYear: new Date().getUTCFullYear(),
     format: "mm/dd/yyyy",
     defaultDate: new Date()
   };
@@ -40,17 +46,14 @@ class FormDatePicker extends React.PureComponent<FormDatePickerProps, State> {
     } = this.props;
     const newDate: Date = new Date(currentDate);
 
-    // Change month
-    if (type === "mm") {
-      newDate.setMonth(value);
-    }
-
-    // Change day
     if (type === "dd") {
-      newDate.setDate(value);
-    }
-    if (type === "yyyy") {
-      newDate.setFullYear(value);
+      newDate.setUTCDate(value);
+    } else {
+      // Start on day one to prevent shorter months from rolling into the next month.
+      const year = type === "yyyy" ? value : currentDate.getUTCFullYear();
+      const month = type === "mm" ? value : currentDate.getUTCMonth();
+      newDate.setUTCFullYear(year, month, 1);
+      newDate.setUTCDate(Math.min(currentDate.getUTCDate(), daysInMonth(newDate)));
     }
     this.setState({
       currentDate: newDate
@@ -85,7 +88,7 @@ class FormDatePicker extends React.PureComponent<FormDatePickerProps, State> {
     const {
       currentDate
     } = this.state;
-    const currentMonthDays = new Date(currentDate.getUTCFullYear(), currentDate.getUTCMonth() + 1, 0).getDate();
+    const currentMonthDays = daysInMonth(currentDate);
     const daysRange = this._range(1, currentMonthDays);
     const currentDay = currentDate.getUTCDate();
     const onChangeDays = (e: React.ChangeEvent<HTMLSelectElement>) => this._handleOnChange("dd", Number(e.target.value));

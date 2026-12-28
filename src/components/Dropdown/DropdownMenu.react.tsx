@@ -1,6 +1,6 @@
 import * as React from "react";
 import cn from "classnames";
-import { FloatingSurface } from "../../helpers/Floating.react";
+import { FloatingSurface, useFloatingReferenceContext } from "../../helpers/Floating.react";
 
 import type { Placement } from "../../helpers/Floating.react";
 import "./Dropdown.css";
@@ -38,8 +38,10 @@ function DropdownMenu({
   style,
   rootRef,
   vertical,
-  show = false,
+  show: controlledShow,
 }: DropdownMenuProps): React.ReactNode {
+  const context = useFloatingReferenceContext();
+  const show = controlledShow ?? context?.open ?? false;
   const classes = cn(
     {
       "dropdown-menu": !vertical,

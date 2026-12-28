@@ -3,8 +3,14 @@
   "kind": "Componente",
   "source": "src/forms/FormTextInput.react.tsx",
   "implementation": "src/forms/FormTextInput.react.tsx",
-  "implementationCode": "import * as React from \"react\";\nimport Form from \"../components/Form\";\nimport type { Props as FormInputProps } from \"../components/Form/FormInput.react\";\nexport type FormTextInputProps = FormInputProps;\nfunction FormTextInput(props: FormTextInputProps): React.ReactNode {\n  const {\n    label,\n    ...propsForInput\n  } = props;\n  const formInputComponent = React.createElement(Form.Input, propsForInput);\n  return <Form.Group label={label}>{formInputComponent}</Form.Group>;\n}\nexport default FormTextInput;\n",
+  "implementationCode": "import * as React from \"react\";\nimport Form from \"../components/Form\";\nimport type { Props as FormInputProps } from \"../components/Form/FormInput.react\";\nexport type FormTextInputProps = FormInputProps;\nfunction FormTextInput(props: FormTextInputProps): React.ReactNode {\n  const {\n    label,\n    ...propsForInput\n  } = props;\n  return <Form.Group label={label} inputProps={propsForInput} />;\n}\nexport default FormTextInput;\n",
   "props": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "description": ""
+    },
     {
       "name": "className",
       "type": "string",
@@ -255,7 +261,7 @@
   "guide": {
     "summary": "Campo de texto con grupo y etiqueta.",
     "behavior": [
-      "label se aplica al Form.Group y el resto de propiedades se entrega a Form.Input.",
+      "Form.Group asocia la etiqueta a Form.Input mediante id. Si omites id, se genera uno para el campo.",
       "El consumidor proporciona value, onChange y los mensajes de validación."
     ],
     "example": "<FormTextInput label=\"Nombre\" name=\"name\" value={name} onChange={event => setName(event.target.value)} />"

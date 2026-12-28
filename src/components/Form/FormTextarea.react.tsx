@@ -2,6 +2,7 @@ import * as React from "react";
 import cn from "classnames";
 import FormGroup from "./FormGroup.react";
 export type FormTextareaProps = {
+  readonly id?: string;
   readonly className?: string;
   readonly valid?: boolean;
   readonly tick?: boolean;
@@ -30,6 +31,7 @@ export type FormTextareaProps = {
 export type Props = FormTextareaProps;
 function FormTextarea(props: FormTextareaProps): React.ReactNode {
   const {
+    id,
     className,
     name,
     valid,
@@ -61,11 +63,13 @@ function FormTextarea(props: FormTextareaProps): React.ReactNode {
     "state-invalid": cross || !!error
   }, className);
   const feedback = error || props.feedback;
+  const generatedId = React.useId();
+  const inputId = id ?? (label ? generatedId : undefined);
   const contents = <React.Fragment>
-      <textarea className={classes} name={name} placeholder={placeholder} defaultValue={defaultValue} value={value || children} disabled={disabled} rows={rows} onChange={onChange} onBlur={onBlur} onClick={onClick} onFocus={onFocus} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} maxLength={maxlength} />
+      <textarea id={inputId} className={classes} name={name} placeholder={placeholder} defaultValue={defaultValue} value={value ?? children} disabled={disabled} rows={rows} onChange={onChange} onBlur={onBlur} onClick={onClick} onFocus={onFocus} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} maxLength={maxlength} />
       {feedback && <span className="invalid-feedback">{feedback}</span>}
     </React.Fragment>;
-  return label ? <FormGroup label={label}>{contents}</FormGroup> : contents;
+  return label ? <FormGroup label={label} htmlFor={inputId}>{contents}</FormGroup> : contents;
 }
 FormTextarea.displayName = "Form.Textarea";
 

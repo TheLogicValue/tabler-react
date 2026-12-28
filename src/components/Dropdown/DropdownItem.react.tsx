@@ -1,4 +1,5 @@
 import SafeLink from "../../helpers/SafeLink.react";
+import { useFloatingReferenceContext } from "../../helpers/Floating.react";
 import * as React from "react";
 import cn from "classnames";
 import Icon from "../Icon";
@@ -58,6 +59,13 @@ function DropdownItem({
   onClick,
   useExact,
 }: DropdownItemProps): React.ReactNode {
+  const context = useFloatingReferenceContext();
+  const handleClick: React.MouseEventHandler<HTMLElement> | undefined = context?.onToggle
+    ? event => {
+        context.onDismiss?.();
+        onClick?.(event);
+      }
+    : onClick;
   const classes = cn({ "dropdown-item": true }, className);
   const childrenForAll = (
     <React.Fragment>
@@ -75,12 +83,17 @@ function DropdownItem({
       {children}
     </React.Fragment>
   );
+  if (!RootComponent && to === undefined && handleClick) {
+    return <button type="button" className={cn("tabler-action", classes)} onClick={handleClick}>
+      {childrenForAll}
+    </button>;
+  }
   return RootComponent ? (
-    <SafeLink RootComponent={RootComponent} className={classes} to={to} onClick={onClick} exact={useExact}>
+    <SafeLink RootComponent={RootComponent} className={classes} to={to} onClick={handleClick} exact={useExact}>
       {childrenForAll}
     </SafeLink>
   ) : (
-    <SafeLink className={classes} href={to} onClick={onClick}>
+    <SafeLink className={classes} href={to} onClick={handleClick}>
       {childrenForAll}
     </SafeLink>
   );

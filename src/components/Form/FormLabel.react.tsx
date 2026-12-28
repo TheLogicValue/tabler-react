@@ -1,6 +1,7 @@
 import * as React from "react";
 import cn from "classnames";
 export type FormLabelProps = {
+  readonly htmlFor?: string;
   readonly children?: React.ReactNode;
   readonly className?: string;
   readonly aside?: string;
@@ -12,6 +13,7 @@ export type FormLabelProps = {
 };
 export type Props = FormLabelProps;
 function FormLabel({
+  htmlFor,
   className,
   aside,
   children,
@@ -22,7 +24,7 @@ function FormLabel({
   onPointerLeave
 }: FormLabelProps): React.ReactNode {
   const classes = cn("form-label", className);
-  return <label className={classes} onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+  return <label className={classes} htmlFor={htmlFor} onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       {aside && <span className="form-label-small">{aside}</span>}
       {children}
     </label>;

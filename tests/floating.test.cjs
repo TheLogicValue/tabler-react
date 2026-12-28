@@ -149,14 +149,14 @@ test('Notificaciones y cuenta conservan presets, callbacks y prioridad de childr
   await render(React.createElement('div', null,
     React.createElement(Notification.Tray, { unread: true, markAllAsRead: () => marked++, notificationsObjects: [{ message: 'Aviso del objeto', time: 'Ahora', unread: true }] }),
     React.createElement(AccountDropdown, { name: 'Ana', options: ['profile', 'divider', { value: 'Acción propia', onClick: () => actions++ }] })))
-  await click(container.querySelectorAll('button')[0])
+  await click(container.querySelectorAll('button.tabler-dropdown-trigger')[0])
   assert.ok(container.textContent.includes('Aviso del objeto'))
-  await click([...container.querySelectorAll('a')].find(element => element.textContent === 'Mark all as read'))
+  await click([...container.querySelectorAll('button.dropdown-item')].find(element => element.textContent === 'Mark all as read'))
   assert.equal(marked, 1)
-  await click(container.querySelectorAll('button')[1])
+  await click(container.querySelectorAll('button.tabler-dropdown-trigger')[1])
   assert.equal(container.querySelector('a[href="/profile"]').textContent.trim(), 'Profile')
   assert.ok(container.querySelector('.dropdown-divider'))
-  await click([...container.querySelectorAll('a')].find(element => element.textContent === 'Acción propia'))
+  await click([...container.querySelectorAll('button.dropdown-item')].find(element => element.textContent === 'Acción propia'))
   assert.equal(actions, 1)
   await React.act(async () => root.render(React.createElement(Notification.Tray, { notificationsObjects: [{ message: 'Ignorado' }] }, React.createElement(Notification, { message: 'Hijo prioritario' }))))
   await click(container.querySelector('button'))
@@ -502,6 +502,27 @@ test('Los campos Form entregan eventos nativos, controlan el rango y conectan la
   assert.equal(container.querySelector('[type=number]').value, '7')
 })
 
+test('Form.Textarea conserva valores vacíos y cero en el formulario y asocia su etiqueta', async () => {
+  const { Form } = components
+  const field = (value, id) => React.createElement(Form, null,
+    React.createElement(Form.Textarea, { id, label: 'Nota', name: 'note', value, onChange: () => {} }, 'Alternativo'))
+  await render(field('Anterior'))
+  const textarea = container.querySelector('textarea')
+  const label = container.querySelector('label')
+  const form = container.querySelector('form')
+  assert.ok(textarea.id)
+  assert.equal(label.htmlFor, textarea.id)
+  for (const value of ['', 0]) {
+    await React.act(async () => root.render(field(value)))
+    assert.equal(textarea.value, String(value))
+    assert.equal(new window.FormData(form).get('note'), String(value))
+  }
+  await React.act(async () => root.render(field(undefined, 'explicit-note')))
+  assert.equal(textarea.value, 'Alternativo')
+  assert.equal(textarea.id, 'explicit-note')
+  assert.equal(label.htmlFor, textarea.id)
+})
+
 test('Form.FileInput informa la selección y admite el evento con una lista de archivos vacía', async () => {
   let changes = 0
   await render(React.createElement(components.Form.FileInput, { label: 'Elegir', onChange: () => changes++ }))
@@ -529,10 +550,48 @@ test('Form.DatePicker actualiza día, mes y año sin mutar la fecha recibida', a
   await changeControl(selects[1], '8', 'change')
   await changeControl(selects[2], '2025', 'change')
   assert.equal(dates.length, 3)
-  assert.equal(dates[2].getFullYear(), 2025)
-  assert.equal(dates[2].getMonth(), 8)
-  assert.equal(dates[2].getDate(), 12)
+  assert.equal(dates[2].getUTCFullYear(), 2025)
+  assert.equal(dates[2].getUTCMonth(), 8)
+  assert.equal(dates[2].getUTCDate(), 12)
   assert.equal(initial.getTime(), timestamp)
+})
+
+test('Form.DatePicker ajusta el fin de mes y los años bisiestos sin cambiar la hora UTC', async () => {
+  const initial = new Date('2024-01-31T23:45:00.000Z')
+  const dates = []
+  await render(React.createElement(components.Form.DatePicker, {
+    defaultDate: initial, minYear: 2024, maxYear: 2025, format: 'dd/mm/yyyy', onChange: date => dates.push(date.toISOString()),
+  }))
+  const selects = container.querySelectorAll('select')
+  await changeControl(selects[1], '1', 'change')
+  assert.deepEqual([...selects].map(select => select.value), ['29', '1', '2024'])
+  await changeControl(selects[2], '2025', 'change')
+  assert.deepEqual([...selects].map(select => select.value), ['28', '1', '2025'])
+  assert.equal(selects[0].options.length, 28)
+  await changeControl(selects[0], '1', 'change')
+  assert.deepEqual(dates, ['2024-02-29T23:45:00.000Z', '2025-02-28T23:45:00.000Z', '2025-02-01T23:45:00.000Z'])
+  assert.equal(initial.toISOString(), '2024-01-31T23:45:00.000Z')
+})
+
+test('Form.SelectReact hidrata el campo de servidor con la selección del consumidor', async () => {
+  const { renderToString } = consumerRequire('react-dom/server')
+  const { hydrateRoot } = consumerRequire('react-dom/client')
+  const options = [{ label: 'Alpha', value: 'a' }]
+  const ref = React.createRef()
+  const element = React.createElement(components.Form.SelectReact, {
+    inputId: 'selection', selectRef: ref, options, value: options[0], placeholder: 'Elegir',
+  })
+  container = document.createElement('div')
+  document.body.append(container)
+  container.innerHTML = renderToString(element)
+  assert.equal(container.querySelector('#selection').disabled, true)
+  const hydrationErrors = []
+  await React.act(async () => {
+    root = hydrateRoot(container, element, { onRecoverableError: error => hydrationErrors.push(error.message) })
+  })
+  assert.deepEqual(hydrationErrors, [])
+  assert.equal(container.querySelector('#selection').disabled, false)
+  assert.deepEqual(ref.current.getValue(), options)
 })
 
 test('Form.SelectReact devuelve opciones y metadatos y mantiene el placeholder deshabilitado', async () => {
@@ -570,6 +629,50 @@ test('Form.SelectMultiple selecciona y deselecciona todas las opciones sin devol
   if (!all()) await click(container.querySelector('button'))
   await click(all())
   assert.deepEqual(changes[1][0], [])
+})
+
+test('Form.SelectMultiple aplica Seleccionar todos solo a las opciones habilitadas', async () => {
+  const available = { value: 1, label: 'Disponible' }
+  const locked = { value: 2, label: 'Bloqueada', isDisabled: true }
+  const excluded = { value: 3, label: 'Excluida', isDisabled: true }
+  const changes = []
+  function Selection() {
+    const [value, setValue] = React.useState([{ ...locked }])
+    return React.createElement(components.Form.SelectMultiple, {
+      options: [available, locked, excluded], value, name: 'elementos', placeholder: 'Elegir',
+      onChange: (selection, action) => { changes.push([selection, action.action]); setValue(selection) },
+    })
+  }
+  await render(React.createElement(Selection))
+  const option = text => [...container.querySelectorAll('[role=option]')].find(element => element.textContent === text)
+  const open = async () => { if (!option('Seleccionar todos')) await click(container.querySelector('button')) }
+  await open()
+  assert.equal(option('Excluida').getAttribute('aria-disabled'), 'true')
+  await click(option('Seleccionar todos'))
+  assert.deepEqual(changes[0], [[available, locked], 'select-option'])
+  await open()
+  assert.equal(option('Seleccionar todos').getAttribute('aria-selected'), 'true')
+  assert.equal(option('Excluida').getAttribute('aria-selected'), 'false')
+  await click(option('Seleccionar todos'))
+  assert.deepEqual(changes[1], [[locked], 'deselect-option'])
+})
+
+test('Form.SelectMultiple respeta isOptionDisabled y compara las opciones por valor', async () => {
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+  const changes = []
+  const field = isOptionDisabled => React.createElement(components.Form.SelectMultiple, {
+    options, value: [options[1], { value: 'c', label: 'C' }], name: 'elementos', isOptionDisabled,
+    onChange: selection => changes.push(selection),
+  })
+  await render(field((option, selected) => option.value === 'b' && selected.length === 2))
+  await click(container.querySelector('button'))
+  const all = () => container.querySelector('[role=option]')
+  assert.equal(all().getAttribute('aria-selected'), 'false')
+  await click(all())
+  assert.deepEqual(changes, [options])
+  await React.act(async () => root.render(field(option => option.value !== '<SELECT_ALL>')))
+  if (!all()) await click(container.querySelector('button'))
+  assert.equal(all().getAttribute('aria-disabled'), 'true')
 })
 
 test('Modal y useModal conservan apertura, estados y callbacks sin enviar el formulario', async () => {
@@ -969,6 +1072,26 @@ test('DatePicker procesa escritura válida e inválida y reset restaura campo y 
   assert.equal(ref.current.value.getDate(), 15);
 });
 
+
+test('DatePicker exige dd/mm/aaaa completo en el campo y la referencia pública', async () => {
+  const ref = React.createRef()
+  await render(React.createElement(components.DatePicker, {
+    ref, date: new Date(2026, 9, 15), lastDate: new Date(2026, 11, 31),
+  }))
+  const input = container.querySelector('.DayPicker input')
+  for (const partial of ['01/01/2', '01/01/20', '01/01/202', '1/1/2026']) {
+    await typeDate(partial)
+    assert.equal(input.value, partial)
+    assert.equal(input.checkValidity(), false)
+    assert.equal(input.getAttribute('aria-invalid'), 'true')
+    assert.match(container.querySelector('[role=alert]').textContent, /dd\/mm\/aaaa/)
+    assert.ok(Number.isNaN(ref.current.value.getTime()))
+  }
+  await typeDate('01/01/2026')
+  assert.equal(input.checkValidity(), true)
+  assert.equal(container.querySelector('[role=alert]'), null)
+  assert.equal(ref.current.value.getTime(), new Date(2026, 0, 1).getTime())
+})
 
 test('DatePicker permite hoy y rechaza mañana tanto en calendario como al escribir', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 9, 23, 0, 5).getTime() });

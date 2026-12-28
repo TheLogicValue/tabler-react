@@ -1,5 +1,5 @@
 import React from "react";
-import ReactECharts from "echarts-for-react";
+import ReactECharts from "./ReactECharts";
 import type { EChartsOption, LegendComponentOption } from "echarts";
 import type { LineChartProps, ChartTooltipItem } from "./types";
 
@@ -51,7 +51,7 @@ export default function LineChartTabler({
         },
         legend: {
             data: selectedOptions,
-            selected: getLegend,
+            ...(getLegend == null ? {} : { selected: getLegend }),
             show: complete,
             bottom: "0rem",
             symbol: null,
@@ -97,6 +97,7 @@ export default function LineChartTabler({
         <ReactECharts
             className={"charts-complete-" + complete}
             option={option}
+            replaceMerge="series"
             style={{ height: height }}
         />
     );

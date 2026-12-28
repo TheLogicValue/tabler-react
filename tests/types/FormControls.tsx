@@ -18,8 +18,8 @@ const input: FormInputProps = {
 };
 <Form method="post" onSubmit={event => event.currentTarget.checkValidity()}>
   <Form.Group label="Importe" inputProps={input} labelLeft isRequired />
-  <Form.Input {...input} />
-  <Form.Label aside="Opcional" onClick={event => event.currentTarget.htmlFor}>Nombre</Form.Label>
+  <Form.Input {...input} id="importe" />
+  <Form.Label htmlFor="importe" aside="Opcional" onClick={event => event.currentTarget.htmlFor}>Importe</Form.Label>
   <Form.StaticText onFocus={event => event.currentTarget.focus()}>Resumen</Form.StaticText>
   <Form.Textarea maxlength={50} rows={4} onChange={event => event.currentTarget.rows} />
   <Form.Select multiple value={["a", "b"]} onChange={event => event.currentTarget.selectedOptions}>

@@ -34,7 +34,7 @@
     "summary": "Wrapper de AG Grid: la aplicación aporta el motor, los datos y las reglas de negocio.",
     "behavior": [
       "El consumidor instala AgGridReact, los estilos y los módulos necesarios. Este wrapper no aporta lógica de negocio, datos remotos ni una licencia Enterprise; Community permite ejecutar los ejemplos de la demo.",
-      "dataColumn utiliza header/item/key/subItems y conserva opciones de AG Grid como editable, valueFormatter o cellStyle. subItems transforma un único nivel de hijos. Los campos de dataRow deben coincidir con item.",
+      "dataColumn utiliza header/item/key/subItems y conserva opciones de AG Grid como editable, valueFormatter o cellStyle. subItems transforma un único nivel de hijos. Al omitirlo, los grupos de columnas conservan sus children nativos. Los campos de dataRow deben coincidir con item.",
       "Los valores de columna explícitos prevalecen sobre defaultColDef y sobre los valores predeterminados sortable/resizable/suppressMovable. Excepción: minWidth global se aplica después y reemplaza el de las columnas principales.",
       "Las opciones nativas adicionales se reenvían, pero el wrapper fija columnDefs, rowData, pagination, paginationPageSize y otros campos: utiliza dataColumn, dataRow y pageSize para configurarlos.",
       "onGrid(event) y onGridReady(event) reciben la API preparada. onRowClick(row) recibe los datos; onRowClicked(event), onCellClick(event), onCellClicked(event) y onSelectionChanged(event) reciben eventos nativos.",
@@ -56,7 +56,7 @@
       },
       {
         "name": "dataColumn",
-        "description": "Array de columnas { header, item, key?, subItems?, ...opcionesAGGrid }. header pasa a headerName, item a field y key a colId. subItems crea un nivel de columnas hijas; no hay transformación recursiva de más niveles."
+        "description": "Array de columnas { header, item, key?, subItems?, ...opcionesAGGrid }. header pasa a headerName, item a field y key a colId. subItems traduce un nivel de columnas hijas y tiene prioridad sobre children. Para grupos nativos anidados utiliza children."
       },
       {
         "name": "dataRow",
@@ -245,7 +245,7 @@
   "BarChart": {
     "summary": "Gráfico de barras construido sobre ECharts.",
     "behavior": [
-      "En vertical, cada array de series tiene un valor por categoría de xAxisData. seriesName y colors identifican cada serie en el mismo orden; el consumidor prepara los datos antes de pasarlos.",
+      "En vertical, cada array de series tiene un valor por categoría de xAxisData. seriesName y colors identifican cada serie en el mismo orden. Las actualizaciones reemplazan la lista de series y un array vacío las elimina.",
       "En horizontal las categorías se pasan en yAxisData y el eje numérico utiliza xAxisFormatter/xAxisMinMax. En vertical utiliza yAxisFormatter/yAxisMinMax. Debes proporcionar las funciones de la variante elegida.",
       "tooltipFormatter recibe un único objeto con name, seriesName y value. ECharts usa el texto devuelto para la ayuda; utiliza contenido de confianza si generas HTML.",
       "stack tiene un contrato heredado diferente: series pasa a contener nombres y seriesName los arrays numéricos. Los ejemplos adicionales muestran ambas orientaciones y el apilado.",
@@ -505,7 +505,7 @@
   "DatePicker": {
     "summary": "Campo de fecha con calendario, validación y referencia pública.",
     "behavior": [
-      "El texto utiliza dd/MM/yyyy y trabaja con fechas locales. Escribir y seleccionar comparten la misma validación.",
+      "El campo exige dd/MM/yyyy con dos dígitos para el día y el mes y cuatro para el año. Al escribir y al seleccionar se aplican las mismas restricciones en la zona horaria local.",
       "En modo histórico el máximo predeterminado es hoy, inclusive, y se actualiza al pasar la medianoche; lastDate establece otro límite.",
       "date tiene prioridad para el valor inicial. En su ausencia se parte de dateIni o del día actual; sin today se restan previousDay o un día por defecto.",
       "El estado del campo es interno: cambiar date no lo convierte en un control continuo. reset() aplica otra vez la fecha inicial calculada.",
@@ -597,9 +597,9 @@
     "summary": "Menú desplegable con disparador, elementos y posicionamiento flotante.",
     "behavior": [
       "Puedes proporcionar itemsObject, elementos en items, un trigger personalizado o componer Dropdown.Trigger y Dropdown.Menu.",
-      "El menú mantiene su estado y cierra por selección, Escape o clic fuera según la composición.",
+      "Dropdown.Trigger y Dropdown.Menu comparten el estado del menú. El menú se cierra al elegir un Dropdown.Item, pulsar Escape o hacer clic fuera. Si pasas show explícitamente a Dropdown.Menu, esa propiedad controla su visibilidad.",
       "position admite las posiciones cardinales, sus variantes start/end y auto; Floating UI ajusta el menú al espacio disponible.",
-      "Los callbacks de los elementos pertenecen al consumidor. onClick de un elemento recibe el evento; to define el destino del enlace.",
+      "onClick recibe el evento de selección. Una acción sin to ni raíz personalizada usa un botón accesible por teclado. Los destinos con to conservan el enlace.",
       "Dropdown y sus cuatro subcomponentes están tipados en TypeScript, junto con los auxiliares Floating y ClickOutside. Se conservan las quince posiciones, los disparadores personalizados, las referencias de React 18/19 y el cierre por Escape y clic fuera.",
       "Dropdown.Menu.style utiliza React.CSSProperties; bastan las propiedades que quieras personalizar, como zIndex. rootRef admite referencias de objeto o callback al div del menú. El modo vertical mantiene su estructura sin posicionamiento flotante.",
       "Las raíces personalizadas de Dropdown.Item reciben to, onClick, exact y children. useExact conserva el atributo exact heredado; el consumidor debe comprobar que su componente de enlace lo utiliza.",
@@ -625,15 +625,15 @@
       "Form.Input/Checkbox/Select utilizan eventos del campo. Form.SelectReact se basa en react-select y devuelve el valor seleccionado en su onChange.",
       "Consulta la API de cada subcomponente, especialmente Form.SelectReact, que tiene opciones diferentes de un select nativo.",
       "autoComplete vale off por defecto tanto en React 18 como en React 19; puede establecerse en on. Se usa un valor por defecto del parámetro, en lugar de defaultProps de una función.",
-      "Form.Group prioriza inputProps sobre children. labelLeft distribuye la etiqueta y el campo en dos columnas. La etiqueta es visual: no crea una asociación htmlFor/id automáticamente.",
-      "Los eventos de los campos se tipan con su elemento real (input, textarea o select). value nativo admite texto o números; para marcar casillas utiliza checked. Form.Input no reenvía atributos arbitrarios como id.",
+      "Form.Group prioriza inputProps sobre children. labelLeft distribuye la etiqueta y el campo en dos columnas. Una etiqueta de texto se asocia al campo individual Input, Textarea o Select. Usa htmlFor para identificar el campo en composiciones más complejas.",
+      "Los eventos de los campos se tipan con su elemento real (input, textarea o select). value nativo admite texto o números; para marcar casillas utiliza checked. Form.Input, Form.Select y Form.Textarea admiten id. Si llevan label, generan un identificador cuando falta. Form.Label admite htmlFor.",
       "Form.Ratio admite value y onChange juntos o un defaultValue sin onChange; el número de la derecha refleja el rango. Form.Switch conecta su ref al input con React 18 y 19. Form.FileInput conserva el nombre y vuelve a la etiqueta inicial si recibe una selección vacía.",
       "Form.Select admite un array de cadenas cuando multiple=true. La propiedad readOnly se conserva en el HTML heredado, pero un select nativo no ofrece ese modo: utiliza disabled si necesitas bloquearlo.",
       "Form.SelectReact conserva los tipos de opciones de react-select: onChange recibe una opción (o null) en modo simple y un array en modo múltiple, seguido de ActionMeta. selectRef apunta a la instancia de react-select. isDisabled, isClearable e isMulti controlan estos estados; disabled, clearable y multiple son opciones heredadas que no sustituyen a las anteriores.",
-      "Form.SelectReact coloca el menú en menuTarget o document.body y usa isFixedMenu para posicionamiento fijo. Requiere un navegador. Sus styles, components y classNamePrefix están fijados por el wrapper; los que aporte el consumidor no los sustituyen. En modo deshabilitado muestra disabledValue, por defecto -, y deja vacía la selección visual.",
-      "Form.SelectMultiple requiere options, value y onChange. Añade Seleccionar todos y devuelve solo las opciones del consumidor; ActionMeta puede identificar el marcador interno <SELECT_ALL>. Conserva los objetos originales y el estado lo mantiene el consumidor.",
-      "Form.DatePicker es el selector heredado con tres selects, distinto del DatePicker desplegable. defaultDate solo inicializa el estado; format utiliza dd/mm/yyyy en el orden deseado. Conserva las lecturas UTC y los cambios locales de Date, incluidos sus desbordamientos al cambiar de mes. Los selects están controlados sin selected en cada option.",
-      "Form.Textarea mantiene el nombre maxlength y la prioridad value || children heredada. Form.Help solo emite los atributos data del popover: el consumidor aporta su activación."
+      "Form.SelectReact coloca el menú en menuTarget o document.body y usa isFixedMenu para posicionamiento fijo. En servidor representa un campo deshabilitado. Al hidratarlo, el selector toma el valor del consumidor. Sus styles, components y classNamePrefix están fijados por el wrapper; los que aporte el consumidor no los sustituyen. En modo deshabilitado muestra disabledValue, por defecto -, y deja vacía la selección visual.",
+      "Form.SelectMultiple requiere options, value y onChange. Seleccionar todos respeta isOptionDisabled o el indicador isDisabled de cada opción y conserva las opciones bloqueadas que ya estaban seleccionadas. ActionMeta puede identificar el marcador interno <SELECT_ALL>. Conserva los objetos originales y el estado lo mantiene el consumidor.",
+      "Form.DatePicker es el selector heredado con tres selects, distinto del DatePicker desplegable. defaultDate solo inicializa el estado; format utiliza dd/mm/yyyy en el orden deseado. Lee y actualiza la fecha en UTC. Al cambiar de mes o año ajusta el día al último válido del mes de destino.",
+      "Form.Textarea mantiene el nombre maxlength y acepta value vacío o cero. Solo usa children si value es null o undefined. El consumidor activa el popover de Form.Help."
     ],
     "example": "<Form autoComplete=\"off\" onSubmit={event => event.preventDefault()}>\n  <Form.Group label=\"Nombre\">\n    <Form.Input name=\"name\" value={name} onChange={event => setName(event.target.value)} />\n  </Form.Group>\n  <Button type=\"submit\" color=\"primary\">Guardar</Button>\n</Form>",
     "examples": [
@@ -664,7 +664,7 @@
   "FormTextInput": {
     "summary": "Campo de texto con grupo y etiqueta.",
     "behavior": [
-      "label se aplica al Form.Group y el resto de propiedades se entrega a Form.Input.",
+      "Form.Group asocia la etiqueta a Form.Input mediante id. Si omites id, se genera uno para el campo.",
       "El consumidor proporciona value, onChange y los mensajes de validación."
     ],
     "example": "<FormTextInput label=\"Nombre\" name=\"name\" value={name} onChange={event => setName(event.target.value)} />"
@@ -716,7 +716,7 @@
     "summary": "Gráfico de líneas con categorías y formato configurados por el consumidor.",
     "behavior": [
       "Cada elemento de lines es { name, data, color }. Los valores de data se alinean por índice con xAxisData. Prepara series de la misma longitud y nombres coherentes con la leyenda.",
-      "selectedOptions es un array de nombres y getLegend un objeto de booleanos por nombre. getLegend no es una función. complete determina si se ven la leyenda y los ejes.",
+      "selectedOptions es un array de nombres y getLegend es un mapa opcional de visibilidad. Al omitirlo se conserva la selección del usuario. Actualizar lines retira las series eliminadas. complete determina si se ven la leyenda y los ejes.",
       "tooltipFormatter recibe un array de parámetros del punto porque la ayuda se activa por eje. yAxisFormatter recibe un número y yAxisMinMax recibe ({ min, max }, \"min\" | \"max\"); devuelve límites numéricos finitos.",
       "Los cambios de leyenda hechos por el usuario los gestiona ECharts. El wrapper no expone onLegendChange ni onEvents para sincronizarlos con el estado de React; getLegend es la configuración que envía el consumidor.",
       "onExpand habilita una herramienta, pero la aplicación debe decidir qué abrir. download guarda una imagen usando name como nombre de archivo y title como texto de ayuda, no como título visible.",
@@ -850,7 +850,7 @@
     "summary": "Plantilla de acceso con campos email y password.",
     "behavior": [
       "Recibe values/errors y callbacks onChange, onBlur y onSubmit; strings personaliza los textos.",
-      "No autentica, almacena credenciales ni realiza llamadas a un servidor.",
+      "El formulario nativo usa POST por defecto. Si procesas el acceso en JavaScript, llama a event.preventDefault() en onSubmit.",
       "imageURL configura la imagen de la página contenedora.",
       "El export público utiliza LoginPageForm, tipado en TypeScript. Muestra errors directamente, sin filtrarlos por touched.",
       "children se muestra después del formulario. La página conserva la clase login. Solo se reenvían los callbacks onChange/onBlur de los inputs y onSubmit del formulario.",
@@ -903,7 +903,7 @@
     "summary": "Navegación horizontal o vertical con elementos y submenús.",
     "behavior": [
       "Se puede componer con Nav.Item o construir desde itemsObjects. La prioridad es items, itemsObjects y children, según sus valores verdaderos.",
-      "Los submenús horizontales utilizan posicionamiento flotante; los verticales permanecen en el flujo.",
+      "Los submenús horizontales utilizan posicionamiento flotante y los verticales permanecen en el flujo. Las acciones sin destino ni raíz personalizada usan botones que admiten Intro y Espacio.",
       "Los destinos y el router pertenecen al consumidor; consulta los campos de Nav.Item para la composición elegida. Nav.Link usa href con una raíz a y to con una raíz personalizada; Nav.SubItem y Nav.SubmenuItem conservan el reenvío heredado de to: aporta LinkComponent para navegar con el router.",
       "Nav.Item llama onClick() sin argumentos; Nav.SubItem entrega el evento al callback. useExact conserva el atributo exact heredado en la raíz personalizada: adapta ese atributo si utilizas React Router 7.",
       "routerContextComponentType recibe callback. Un adaptador con useLocation y RouterContextProvider permite actualizar el elemento activo de itemsObjects al cambiar pathname. active=true tiene prioridad; la coincidencia automática compara el destino y los subdestinos completos."
@@ -1043,7 +1043,7 @@
     "behavior": [
       "Incluye nombre, email, contraseña y aceptación de condiciones.",
       "El consumidor proporciona values, errors, touched y callbacks de formulario; strings personaliza los textos.",
-      "El helper heredado gestiona qué errores mostrar, pero no crea una cuenta ni realiza llamadas de red.",
+      "El formulario nativo usa POST por defecto. Si gestionas el registro en JavaScript, llama a event.preventDefault() en onSubmit.",
       "Plantilla tipada en TypeScript. Los errores de nombre, email y contraseña solo aparecen cuando su campo está marcado en touched. No se muestran errores del campo terms.",
       "values.terms se pasa como value del checkbox (string); no controla checked. Lee event.currentTarget.checked en el callback para conocer la selección. La migración conserva este comportamiento heredado y no añade validación de aceptación de condiciones.",
       "strings permite reemplazar textos individuales; las cadenas vacías utilizan el valor predeterminado. imageURL configura el logo. No se reenvía children ni otros atributos HTML."
@@ -1168,7 +1168,7 @@
     "summary": "Cabecera de pestañas controlada por el consumidor.",
     "behavior": [
       "Construye los disparadores a partir del title de cada hijo Tab.",
-      "stateCallback recibe el título seleccionado; selectedTitle define cuál aparece activo.",
+      "Los botones se recorren con Tab y se activan con Intro o Espacio. stateCallback recibe el título seleccionado y selectedTitle define cuál aparece activo.",
       "options incorpora controles adicionales; se combina con TabbedContainer para mostrar los paneles."
     ],
     "example": "<TabbedHeader selectedTitle={active} stateCallback={setActive}><Tab title=\"Uno\">Primer panel</Tab><Tab title=\"Dos\">Segundo panel</Tab></TabbedHeader>"
@@ -1261,7 +1261,7 @@
   "useModal": {
     "summary": "Hook que mantiene la apertura y el estado visual de un modal.",
     "behavior": [
-      "Devuelve showModal y las funciones openModal/closeModal para controlar el montaje.",
+      "Devuelve showModal y las funciones openModal y closeModal para controlar el montaje. Puedes cerrar el modal después de un await en el mismo manejador que lo abrió.",
       "stateBody empieza en load y changeModal(value) lo modifica.",
       "No renderiza el modal ni implementa un temporizador, una petición o una confirmación.",
       "stateBody y changeModal utilizan cadenas; load, error y ok activan los estados visuales de Modal. Otros textos dejan solo el contenido de children."

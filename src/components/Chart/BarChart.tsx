@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactECharts from 'echarts-for-react'
+import ReactECharts from './ReactECharts'
 import type { EChartsOption, BarSeriesOption, XAxisComponentOption, YAxisComponentOption, LegendComponentOption } from "echarts";
 import type { BarChartProps, BarChartData, ChartTooltipItem, ChartCategoryData } from "./types";
 
@@ -138,5 +138,5 @@ export default function BarChart ({
         return style
     }
 
-    return <ReactECharts className={'charts-complete-' + complete} option={option} style={style()} />
+    return <ReactECharts className={'charts-complete-' + complete} option={option} replaceMerge="series" style={style()} />
 }

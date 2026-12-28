@@ -182,6 +182,15 @@ test('Las columnas agrupadas conservan las opciones nativas y solo traducen un n
   assert.equal(grid.props.localeText, language)
 })
 
+test('Los grupos nativos de AG Grid conservan sus columnas anidadas sin subItems', async () => {
+  const grid = gridDouble()
+  const children = [{ headerName: 'Detalle', children: [{ field: 'weight' }] }]
+  await render(React.createElement(AGGridTable, {
+    AgGridReact: grid.Grid, dataColumn: [{ headerName: 'Grupo', children }],
+  }))
+  assert.deepEqual(grid.props.columnDefs[0].children, children)
+})
+
 test('El paginador externo sincroniza la API, los límites y el rango de la última página', async () => {
   const ref = React.createRef(), calls = []
   const controles = { current: { api: {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +24,10 @@ export function checkPackageTypes(fixture) {
   const common = ['--strict', '--noEmit', '--jsx', 'react', '--target', 'ES2022', '--esModuleInterop', '--skipLibCheck', 'false', '--noUncheckedSideEffectImports', '--types', 'react']
   run([compiler, ...common, '--module', 'ESNext', '--moduleResolution', 'Bundler', 'consumer.tsx'], fixture)
   run([compiler, ...common, '--module', 'NodeNext', '--moduleResolution', 'NodeNext', 'consumer.mts', 'consumer.cts'], fixture)
-  console.log('Paquete instalado: tipos, genéricos, eventos, CSS, ESM y CommonJS correctos.')
+  // Resolve both package entry points from the consumer, outside the Vite alias of the demo.
+  copyFileSync(join(project, 'tests/package-consumer.mjs'), join(fixture, 'consumer.mjs'))
+  run(['consumer.mjs'], fixture)
+  console.log('Paquete instalado: tipos, genéricos, eventos, CSS y renderizado ESM y CommonJS correctos.')
 }
 
 async function testReact19() {

@@ -61,9 +61,17 @@ class Dropdown extends React.Component<DropdownProps, DropdownState> {
   static Item = DropdownItem;
   static ItemDivider = DropdownItemDivider;
 
+  _toggle = () => {
+    this.setState(s => ({ isOpen: !s.isOpen }));
+  };
+
+  _dismiss = () => {
+    if (this.state.isOpen) this.setState({ isOpen: false });
+  };
+
   _handleTriggerOnClick = (e: React.MouseEvent<HTMLElement>, o?: DropdownCustomTriggerProps) => {
     e.preventDefault();
-    this.setState(s => ({ isOpen: !s.isOpen }));
+    this._toggle();
     if (o && o.onClick) {
       o.onClick(e);
     }
@@ -73,7 +81,7 @@ class Dropdown extends React.Component<DropdownProps, DropdownState> {
     e: React.MouseEvent<HTMLElement>,
     callback?: React.MouseEventHandler<HTMLElement>
   ) => {
-    this.setState({ isOpen: false });
+    this._dismiss();
     if (callback) {
       callback(e);
     }
@@ -186,8 +194,8 @@ class Dropdown extends React.Component<DropdownProps, DropdownState> {
     })();
 
     return (
-      <FloatingProvider open={this.state.isOpen} onDismiss={() => this.setState({ isOpen: false })}>
-        <ClickOutside onOutsideClick={() => this.setState({ isOpen: false })}>
+      <FloatingProvider open={this.state.isOpen} onToggle={menu ? undefined : this._toggle} onDismiss={this._dismiss}>
+        <ClickOutside onOutsideClick={this._dismiss}>
           {({ setElementRef }) => (
             <div className={classes} ref={setElementRef}>
               {trigger}

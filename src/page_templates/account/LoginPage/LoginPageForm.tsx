@@ -23,7 +23,7 @@ export type LoginPageProps = {
   readonly children?: React.ReactNode;
 };
 
-export default function LoginPageForm({ imageURL, action, method, onSubmit, onChange, onBlur, values, strings = {}, errors, children }: LoginPageProps = {}): React.ReactElement {
+export default function LoginPageForm({ imageURL, action, method = "post", onSubmit, onChange, onBlur, values, strings = {}, errors, children }: LoginPageProps = {}): React.ReactElement {
 
     return (
         <StandaloneFormPage

@@ -54,12 +54,17 @@ class NavItem extends React.Component<NavItemProps, NavItemState> {
   };
 
   _handleOnClick = (event: React.MouseEvent<HTMLElement>): void => {
-    
-    if (((this.props.hasSubNav || this.props.subItems || this.props.subItemsObjects) && !this.props.vertical) || (this.props.vertical && !(event.target as HTMLElement).className.includes("nav-link-item-vertical"))) {
+    const { hasSubNav, subItems, subItemsObjects, vertical } = this.props;
+    if ((hasSubNav || subItems || subItemsObjects) &&
+      !(vertical && (event.target as Element).closest(".nav-link-item-vertical"))) {
       this.setState(s => ({ isOpen: !s.isOpen }));
     }
 
     if (this.props.onClick) this.props.onClick();
+  };
+
+  _dismiss = (): void => {
+    if (this.state.isOpen) this.setState({ isOpen: false });
   };
 
   render(): React.ReactNode {
@@ -81,26 +86,26 @@ class NavItem extends React.Component<NavItemProps, NavItemState> {
     }: NavItemProps = this.props;
 
     const hasSubNav = forcedHasSubNav || !!subItems || !!subItemsObjects;
-    const navLink =
-      (typeof children === "string" || value) && hasSubNav ? (
-        <FloatingReference>
-          {({ ref }) => (
-            <Nav.Link
-              className={className}
-              to={to}
-              icon={icon}
-              RootComponent={LinkComponent}
-              hasSubNav={hasSubNav}
-              active={active}
-              rootRef={ref}
-              useExact={useExact}
-            >
-              {!hasSubNav && typeof children === "string" ? children : <span className="nav-link-title">{value}</span>}
-              {hasSubNav && <Icon name="chevron-down" className="text-right"/>}
-            </Nav.Link>
-          )}
-        </FloatingReference>
-      ) : (
+    const label = <>
+      {!hasSubNav && typeof children === "string" ? children : <span className="nav-link-title">{value}</span>}
+      {hasSubNav && <Icon name="chevron-down" className="text-right"/>}
+    </>;
+    const renderLink = (ref?: React.RefCallback<HTMLElement> | null) => {
+      if (!LinkComponent && to === undefined && (hasSubNav || this.props.onClick)) {
+        return (
+          <button
+            type="button"
+            className={cn("tabler-action nav-link-item", { active }, className)}
+            aria-expanded={hasSubNav ? this.state.isOpen : undefined}
+            aria-pressed={hasSubNav ? undefined : active}
+            ref={ref}
+          >
+            {icon && <><Icon name={icon} />{" "}</>}
+            {label}
+          </button>
+        );
+      }
+      return (
         <Nav.Link
           className={className}
           to={to}
@@ -108,16 +113,17 @@ class NavItem extends React.Component<NavItemProps, NavItemState> {
           RootComponent={LinkComponent}
           hasSubNav={hasSubNav}
           active={active}
+          rootRef={ref}
           useExact={useExact}
         >
-          {!hasSubNav && typeof children === "string" ?  children : <span className="nav-link-title">{value}</span>}
-          {hasSubNav && <Icon name="chevron-down" className="text-right"/>}
+          {label}
         </Nav.Link>
       );
+    };
 
     const childrenForAll = (
       <React.Fragment>
-        {navLink}
+        {hasSubNav ? <FloatingReference>{({ ref }) => renderLink(ref)}</FloatingReference> : renderLink()}
         {typeof children !== "string" && !hasSubNav && children}
         {hasSubNav && (
           <Dropdown.Menu arrow={!vertical} vertical={vertical} show={this.state.isOpen} position={position}>
@@ -147,34 +153,22 @@ class NavItem extends React.Component<NavItemProps, NavItemState> {
       "dropdown": vertical,
     });
 
-    const wrappedChildren =
-      type === "div" ? (
-        <ClickOutside onOutsideClick={() => vertical ? null :this.setState({ isOpen: false })}>
-          {({ setElementRef }) => (
-            <div
-              className={wrapperClasses}
-              onClick={(e) => this._handleOnClick(e)}
-              ref={setElementRef}
-            >
-              {childrenForAll}
-            </div>
-          )}
-        </ClickOutside>
-      ) : (
-        <ClickOutside onOutsideClick={() => vertical ? null :this.setState({ isOpen: false })}>
-          {({ setElementRef }) => (
-            <li
-              className={wrapperClasses}
-              onClick={(e) => this._handleOnClick(e)}
-              ref={setElementRef}
-            >
-              {childrenForAll}
-            </li>
-          )}
-        </ClickOutside>
-      );
-
-    return hasSubNav ? <FloatingProvider onDismiss={() => this.setState({ isOpen: false })}>{wrappedChildren}</FloatingProvider> : wrappedChildren;
+    const Wrapper = type;
+    const renderItem = (ref?: React.RefCallback<HTMLElement>) => (
+      <Wrapper className={wrapperClasses} onClick={this._handleOnClick} ref={ref}>
+        {childrenForAll}
+      </Wrapper>
+    );
+    if (!hasSubNav) return renderItem();
+    return (
+      <FloatingProvider onDismiss={this._dismiss}>
+        {vertical ? renderItem() : (
+          <ClickOutside onOutsideClick={this._dismiss}>
+            {({ setElementRef }) => renderItem(setElementRef)}
+          </ClickOutside>
+        )}
+      </FloatingProvider>
+    );
   }
 }
 

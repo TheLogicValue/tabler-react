@@ -3,7 +3,7 @@
   "kind": "Hook",
   "source": "src/components/Modal/index.ts",
   "implementation": "src/components/Modal/Hooks/useModal.ts",
-  "implementationCode": "import { useState } from 'react';\nexport type UseModalResult = {\n  readonly showModal: boolean;\n  readonly stateBody: string;\n  changeModal: (value: string) => void;\n  openModal: () => void;\n  closeModal: () => void;\n};\nexport default function useModal(): UseModalResult {\n  const [showModal, setShowModal] = useState(false);\n  const [stateBody, setStateBody] = useState(\"load\");\n  const closeModal = () => {\n    if (showModal) setShowModal(false);\n  };\n  const changeModal = (value: string) => setStateBody(value);\n  const openModal = () => {\n    if (!showModal) setShowModal(true);\n  };\n  return {\n    showModal,\n    stateBody,\n    changeModal,\n    openModal,\n    closeModal\n  };\n}\n",
+  "implementationCode": "import { useState } from 'react';\nexport type UseModalResult = {\n  readonly showModal: boolean;\n  readonly stateBody: string;\n  changeModal: (value: string) => void;\n  openModal: () => void;\n  closeModal: () => void;\n};\nexport default function useModal(): UseModalResult {\n  const [showModal, setShowModal] = useState(false);\n  const [stateBody, setStateBody] = useState(\"load\");\n  const closeModal = () => setShowModal(false);\n  const changeModal = (value: string) => setStateBody(value);\n  const openModal = () => setShowModal(true);\n  return {\n    showModal,\n    stateBody,\n    changeModal,\n    openModal,\n    closeModal\n  };\n}\n",
   "props": [],
   "subcomponents": [],
   "members": [
@@ -20,7 +20,7 @@
   "guide": {
     "summary": "Hook que mantiene la apertura y el estado visual de un modal.",
     "behavior": [
-      "Devuelve showModal y las funciones openModal/closeModal para controlar el montaje.",
+      "Devuelve showModal y las funciones openModal y closeModal para controlar el montaje. Puedes cerrar el modal después de un await en el mismo manejador que lo abrió.",
       "stateBody empieza en load y changeModal(value) lo modifica.",
       "No renderiza el modal ni implementa un temporizador, una petición o una confirmación.",
       "stateBody y changeModal utilizan cadenas; load, error y ok activan los estados visuales de Modal. Otros textos dejan solo el contenido de children."

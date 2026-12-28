@@ -52,7 +52,7 @@
     "summary": "Cabecera de pestañas controlada por el consumidor.",
     "behavior": [
       "Construye los disparadores a partir del title de cada hijo Tab.",
-      "stateCallback recibe el título seleccionado; selectedTitle define cuál aparece activo.",
+      "Los botones se recorren con Tab y se activan con Intro o Espacio. stateCallback recibe el título seleccionado y selectedTitle define cuál aparece activo.",
       "options incorpora controles adicionales; se combina con TabbedContainer para mostrar los paneles."
     ],
     "example": "<TabbedHeader selectedTitle={active} stateCallback={setActive}><Tab title=\"Uno\">Primer panel</Tab><Tab title=\"Dos\">Segundo panel</Tab></TabbedHeader>"

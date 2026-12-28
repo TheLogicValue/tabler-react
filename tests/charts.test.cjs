@@ -31,6 +31,44 @@ for (const [name, Component, props] of charts) test(name + ' genera opciones vá
   } finally { instance.dispose() }
 })
 
+function updateChart(instance, output) {
+  const { option, replaceMerge, notMerge } = output.props
+  instance.setOption({ ...option, animation: false }, { replaceMerge, notMerge })
+}
+
+test('LineChart actualiza los datos sin getLegend y conserva la selección del usuario', () => {
+  const instance = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 600, height: 320 })
+  const line = data => LineChart({
+    lines: [{ name: 'Peso', data }], complete: true, xAxisData: ['A', 'B'],
+    yAxisFormatter: String, yAxisMinMax: bounds, tooltipFormatter: () => '',
+  })
+  try {
+    updateChart(instance, line([10, 20]))
+    instance.dispatchAction({ type: 'legendUnSelect', name: 'Peso' })
+    updateChart(instance, line([30, 40]))
+    const option = instance.getOption()
+    assert.deepEqual(option.series[0].data, [30, 40])
+    assert.equal(option.legend[0].selected.Peso, false)
+  } finally { instance.dispose() }
+})
+
+for (const [name, Component] of [['BarChart', BarChart], ['LineChart', LineChart]]) {
+  test(name + ' retira las series eliminadas al actualizar el gráfico', () => {
+    const instance = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 600, height: 320 })
+    const common = { xAxisData: ['A', 'B'], yAxisFormatter: String, yAxisMinMax: bounds, tooltipFormatter: () => '' }
+    try {
+      for (const names of [['Peso', 'Índice'], ['Peso'], []]) {
+        const values = names.map((_, i) => [10 + i, 20 + i])
+        const props = Component === BarChart
+          ? { colors, series: values, seriesName: names }
+          : { lines: names.map((name, i) => ({ name, data: values[i] })), getLegend: {} }
+        updateChart(instance, Component({ ...common, ...props }))
+        assert.deepEqual(instance.getOption().series.map(series => series.name), names)
+      }
+    } finally { instance.dispose() }
+  })
+}
+
 test('Las barras conservan las orientaciones, el contrato de stack y las referencias del consumidor', () => {
   const data = [10, 20], categories = ['A', 'B']
   const original = Object.freeze({ min: 2, max: 20 }), calls = []

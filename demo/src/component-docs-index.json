@@ -292,7 +292,7 @@
     "kind": "Componente",
     "summary": "Campo de texto con grupo y etiqueta.",
     "status": "documented",
-    "properties": 40,
+    "properties": 41,
     "examples": 0
   },
   "GalleryCard": {

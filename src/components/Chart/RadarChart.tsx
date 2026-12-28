@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactECharts from 'echarts-for-react'
+import ReactECharts from './ReactECharts'
 import type { EChartsOption } from "echarts";
 import type { RadarChartProps, RadarTooltipItem } from "./types";
 

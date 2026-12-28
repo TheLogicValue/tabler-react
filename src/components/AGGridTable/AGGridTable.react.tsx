@@ -76,7 +76,7 @@ function AGGridTableInner<TData>({
                     ...props
                 }
                 return element
-            })
+            }) ?? props.children
         }
 
         if (autoHeaderTooltip) columnDef["headerTooltip"] = headerTooltip?.trim() || header || name

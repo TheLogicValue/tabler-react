@@ -59,6 +59,20 @@ test('LoginPage conserva el export sin filtro touched, clase login e hijos fuera
   assert.equal(values.email, 'ana@example.com')
 })
 
+test('Las plantillas con contraseña usan POST por defecto y asocian cada etiqueta a su campo', () => {
+  for (const Component of [library.LoginPage, library.RegisterPage]) {
+    const html = render(Component, {})
+    assert.match(html, /<form\b[^>]*method="post"/)
+    const fields = [...html.matchAll(/<input\b(?=[^>]*type="(?:text|password)")[^>]*\bid="([^"]+)"/g)]
+    assert.equal(fields.length, Component === library.LoginPage ? 2 : 3)
+    const ids = fields.map(match => match[1])
+    assert.equal(new Set(ids).size, ids.length)
+    for (const id of ids) assert.ok(html.includes('for="' + id + '"'))
+    assert.match(render(Component, { method: 'dialog' }), /<form\b[^>]*method="dialog"/)
+  }
+  assert.doesNotMatch(render(library.ForgotPasswordPage, {}), /<form\b[^>]*method=/)
+})
+
 test('Las plantillas de cuenta conservan defaults y el fallback de strings vacíos', () => {
   for (const [Component, title, button] of [[library.LoginPage, 'Login to your Account', 'Login'], [library.RegisterPage, 'Create New Account', 'Create Account'], [library.ForgotPasswordPage, 'Forgot Password', 'Request Password Change']]) {
     const defaults = render(Component, {})

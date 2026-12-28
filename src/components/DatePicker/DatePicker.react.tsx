@@ -23,6 +23,12 @@ export type DatePickerHandle = {
   readonly value: Date;
   reset: () => void;
 };
+const inputFormat = 'dd/MM/yyyy';
+function parseInputDate(value: string, referenceDay: Date): Date {
+  // date-fns accepts partial years even with yyyy, so check the full input first.
+  return /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? parse(value, inputFormat, referenceDay) : new Date(NaN);
+}
+
 const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DatePickerProps, ref) => {
   const {
     date,
@@ -55,7 +61,7 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
     return valueDate;
   }, [dateIni, today, previousDay, currentDay]);
   const dateData = date != undefined ? new Date(date) : dateIniData;
-  const [inputValue, setInputValue] = useState(format(new Date(dateData.getFullYear(), dateData.getMonth(), dateData.getDate()), 'dd/MM/y'));
+  const [inputValue, setInputValue] = useState(() => format(dateData, inputFormat));
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   // Preserve explicit disabled matchers and future mode; history defaults to today.
@@ -65,13 +71,13 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
     before: lastDate
   } : false);
   const isAllowedDate = (value: Date, referenceDay = currentDay): boolean => isValid(value) && !dateMatchModifiers(value, getDisabledDays(referenceDay));
-  const parsedValue = parse(inputValue, 'dd/MM/y', currentDay);
+  const parsedValue = parseInputDate(inputValue, currentDay);
   const selected = isAllowedDate(parsedValue) ? parsedValue : undefined;
   let inputError = '';
   if (inputValue && !isValid(parsedValue)) {
     inputError = 'Introduce una fecha válida con el formato dd/mm/aaaa.';
   } else if (inputValue && !isAllowedDate(parsedValue)) {
-    inputError = disabled ? 'Esta fecha no está permitida.' : isHistoric ? 'La fecha no puede ser posterior al ' + format(lastDate ?? currentDay, 'dd/MM/y') + '.' : 'La fecha no puede ser anterior al ' + format(lastDate ?? currentDay, 'dd/MM/y') + '.';
+    inputError = disabled ? 'Esta fecha no está permitida.' : isHistoric ? 'La fecha no puede ser posterior al ' + format(lastDate ?? currentDay, inputFormat) + '.' : 'La fecha no puede ser anterior al ' + format(lastDate ?? currentDay, inputFormat) + '.';
   }
   useEffect(() => {
     inputRef.current?.setCustomValidity(inputError);
@@ -87,11 +93,11 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
     return {
       get value() {
         const referenceDay = startOfDay(new Date());
-        const value = parse(inputValue, 'dd/MM/y', referenceDay);
+        const value = parseInputDate(inputValue, referenceDay);
         return isAllowedDate(value, referenceDay) ? value : new Date(NaN);
       },
       reset: () => {
-        setInputValue(format(new Date(dateData.getFullYear(), dateData.getMonth(), dateData.getDate()), 'dd/MM/y'));
+        setInputValue(format(dateData, inputFormat));
       }
     };
   });
@@ -108,7 +114,7 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
   const handleDaySelect = (date: Date | undefined) => {
     if (date && !isAllowedDate(date)) return;
     if (date) {
-      setInputValue(format(date, 'dd/MM/y'));
+      setInputValue(format(date, inputFormat));
       closeCalendar();
     } else {
       setInputValue('');
@@ -116,7 +122,7 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
   };
   return <div>
             <div ref={setReferenceElement} className={inputError ? "DayPicker DayPicker--invalid" : "DayPicker"}>
-                <input ref={inputRef} type="text" aria-invalid={inputError ? true : undefined} aria-describedby={inputError ? errorId : undefined} placeholder={format(currentDay, 'dd/MM/y')} value={inputValue} onChange={handleInputChange} className="input-reset pa2 ma2 bg-white black ba" />
+                <input ref={inputRef} type="text" aria-invalid={inputError ? true : undefined} aria-describedby={inputError ? errorId : undefined} placeholder={format(currentDay, inputFormat)} value={inputValue} onChange={handleInputChange} className="input-reset pa2 ma2 bg-white black ba" />
                 <button ref={buttonRef} type="button" aria-label="Pick a date" onClick={handleButtonClick}>
                     <Icon prefix="fe" name="calendar" />
                 </button>

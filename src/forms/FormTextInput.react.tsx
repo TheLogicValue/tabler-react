@@ -7,7 +7,6 @@ function FormTextInput(props: FormTextInputProps): React.ReactNode {
     label,
     ...propsForInput
   } = props;
-  const formInputComponent = React.createElement(Form.Input, propsForInput);
-  return <Form.Group label={label}>{formInputComponent}</Form.Group>;
+  return <Form.Group label={label} inputProps={propsForInput} />;
 }
 export default FormTextInput;

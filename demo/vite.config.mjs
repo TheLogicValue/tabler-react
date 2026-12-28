@@ -19,7 +19,7 @@ export default defineConfig({
   // of the parent repository inside this nested consumer.
   resolve: {
     alias: [
-      { find: /^echarts-for-react$/, replacement: fileURLToPath(new URL('./src/echarts-engine.js', import.meta.url)) },
+      { find: /^echarts-for-react$/, replacement: fileURLToPath(new URL('./src/echarts-lazy.js', import.meta.url)) },
       { find: /^tabler-react\/style\.css$/, replacement: fileURLToPath(new URL('../dist/style.css', import.meta.url)) },
       { find: /^tabler-react$/, replacement: entry },
     ],

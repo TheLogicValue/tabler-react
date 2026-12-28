@@ -9,13 +9,9 @@ export type UseModalResult = {
 export default function useModal(): UseModalResult {
   const [showModal, setShowModal] = useState(false);
   const [stateBody, setStateBody] = useState("load");
-  const closeModal = () => {
-    if (showModal) setShowModal(false);
-  };
+  const closeModal = () => setShowModal(false);
   const changeModal = (value: string) => setStateBody(value);
-  const openModal = () => {
-    if (!showModal) setShowModal(true);
-  };
+  const openModal = () => setShowModal(true);
   return {
     showModal,
     stateBody,

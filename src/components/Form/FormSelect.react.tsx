@@ -2,6 +2,7 @@ import * as React from "react";
 import cn from "classnames";
 import FormGroup from "./FormGroup.react";
 export type FormSelectProps = {
+  readonly id?: string;
   readonly children?: React.ReactNode;
   readonly className?: string;
   readonly valid?: boolean;
@@ -57,15 +58,17 @@ function FormSelect(props: FormSelectProps): React.ReactNode {
     "state-invalid": cross || !!error
   }, className);
   const feedback = error || props.feedback;
+  const generatedId = React.useId();
+  const id = props.id ?? (label ? generatedId : undefined);
   const contents = <React.Fragment>
-      <select name={name} value={value} onChange={onChange} onBlur={onBlur} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onClick={onClick} className={classes} disabled={disabled} {...{
+      <select id={id} name={name} value={value} onChange={onChange} onBlur={onBlur} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onClick={onClick} className={classes} disabled={disabled} {...{
       readOnly
     }} multiple={multiple}>
         {children}
       </select>
       {feedback && <span className="invalid-feedback">{feedback}</span>}
     </React.Fragment>;
-  return label ? <FormGroup label={label}>{contents}</FormGroup> : contents;
+  return label ? <FormGroup label={label} htmlFor={id}>{contents}</FormGroup> : contents;
 }
 FormSelect.displayName = "Form.Select";
 

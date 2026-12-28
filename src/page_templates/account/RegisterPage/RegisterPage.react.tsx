@@ -36,7 +36,7 @@ export type RegisterPageProps = {
 function RegisterPage(props: RegisterPageProps): React.ReactElement {
   const {
     action,
-    method,
+    method = "post",
     onSubmit,
     onChange,
     onBlur,

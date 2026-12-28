@@ -16,6 +16,7 @@ export type Placement =
 type FloatingReferenceContextValue = {
   reference: Element | null;
   setReference: React.Dispatch<React.SetStateAction<Element | null>>;
+  onToggle?: () => void;
   onDismiss?: () => void;
   outsidePress: boolean;
   open?: boolean;
@@ -23,6 +24,7 @@ type FloatingReferenceContextValue = {
 
 export type FloatingProviderProps = {
   readonly children?: React.ReactNode;
+  readonly onToggle?: () => void;
   readonly onDismiss?: () => void;
   readonly outsidePress?: boolean;
   readonly open?: boolean;
@@ -52,20 +54,24 @@ export type FloatingSurfaceProps = {
 
 const FloatingReferenceContext = React.createContext<FloatingReferenceContextValue | null>(null);
 
+export function useFloatingReferenceContext() {
+  return React.useContext(FloatingReferenceContext);
+}
+
 export function getElementRef(element: React.ReactElement): React.Ref<HTMLElement> | undefined {
   return Object.getOwnPropertyDescriptor(element.props, "ref")?.value
     || Object.getOwnPropertyDescriptor(element, "ref")?.value;
 }
 
-export function FloatingProvider({ children, onDismiss, outsidePress = false, open }: FloatingProviderProps): React.ReactElement {
+export function FloatingProvider({ children, onToggle, onDismiss, outsidePress = false, open }: FloatingProviderProps): React.ReactElement {
   const [reference, setReference] = React.useState<Element | null>(null);
-  const value = React.useMemo(() => ({ reference, setReference, onDismiss, outsidePress, open }),
-    [reference, onDismiss, outsidePress, open]);
+  const value = React.useMemo(() => ({ reference, setReference, onToggle, onDismiss, outsidePress, open }),
+    [reference, onToggle, onDismiss, outsidePress, open]);
   return <FloatingReferenceContext.Provider value={value}>{children}</FloatingReferenceContext.Provider>;
 }
 
 export function FloatingReference({ children, rootRef }: FloatingReferenceProps): React.ReactNode {
-  const context = React.useContext(FloatingReferenceContext);
+  const context = useFloatingReferenceContext();
   const setReference = context && context.setReference;
   const ref = useMergeRefs<HTMLElement>([setReference, rootRef]);
   return children({ ref, open: context && context.open });
@@ -89,7 +95,7 @@ export function usePositioning({ reference, open, placement = "bottom", arrowEle
 }
 
 export function FloatingSurface({ children, placement, open, rootRef, style, className }: FloatingSurfaceProps): React.ReactElement | null {
-  const context = React.useContext(FloatingReferenceContext);
+  const context = useFloatingReferenceContext();
   const floating = usePositioning({
     reference: context && context.reference,
     open,

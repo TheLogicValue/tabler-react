@@ -7,6 +7,7 @@ import FormGroup from "./FormGroup.react";
  * A an input field
  */
 export type FormInputProps = {
+  readonly id?: string;
   readonly className?: string;
   readonly icon?: string;
   readonly position?: "append" | "prepend";
@@ -91,6 +92,8 @@ function FormInput(props: FormInputProps): React.ReactNode {
     autoComplete
   } = props;
   const type = props.type || "text";
+  const generatedId = React.useId();
+  const id = props.id ?? (label ? generatedId : undefined);
   const classes = cn({
     "form-control": type !== "checkbox" && type !== "radio",
     "custom-control-input": type === "checkbox" || type === "radio",
@@ -101,6 +104,7 @@ function FormInput(props: FormInputProps): React.ReactNode {
   }, className);
   const feedback = error || props.feedback;
   const allInputProps = {
+    id,
     name,
     className: classes,
     type,
@@ -147,7 +151,7 @@ function FormInput(props: FormInputProps): React.ReactNode {
       </div>
       {feedback && <span className="invalid-feedback">{feedback}</span>}
     </React.Fragment>;
-  return label ? <FormGroup label={label}>{contents}</FormGroup> : contents;
+  return label ? <FormGroup label={label} htmlFor={id}>{contents}</FormGroup> : contents;
 }
 FormInput.displayName = "Form.Input";
 
