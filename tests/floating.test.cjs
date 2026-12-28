@@ -968,11 +968,40 @@ test('DatePicker abre, selecciona fecha, devuelve foco y cierra por Escape y cli
   await click(trigger)
   await key(document.activeElement, 'Escape')
   assert.equal(container.querySelector('[role=dialog]'), null)
+  assert.ok(document.activeElement === trigger, 'Escape debe devolver el foco al botón')
   await click(trigger)
   await React.act(async () => document.body.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true })))
   assert.equal(container.querySelector('[role=dialog]'), null)
 })
 
+test('DatePicker conserva el foco en la fecha seleccionada al abrirse en StrictMode', async () => {
+  const date = new Date(2026, 9, 15)
+  await render(React.createElement(React.StrictMode, null,
+    React.createElement(components.DatePicker, { date, lastDate: date })))
+  const trigger = container.querySelector('.DayPicker button')
+  await click(trigger)
+  assert.ok(container.querySelector('[role=dialog]'), 'El ciclo de montaje de StrictMode debe mantener abierto el calendario')
+  assert.ok(document.activeElement === calendarDay('2026-10-15'), 'El día seleccionado debe recibir el foco')
+  await key(document.activeElement, 'Escape')
+  assert.ok(!container.querySelector('[role=dialog]'))
+  assert.ok(document.activeElement === trigger)
+  assert.equal(container.querySelector('.DayPicker input').value, '15/10/2026')
+})
+
+test('DatePicker mantiene el foco en el diálogo cuando no hay días ni navegación disponibles', async () => {
+  const date = new Date(2026, 9, 15)
+  await render(React.createElement(components.DatePicker, {
+    date, dateIni: date, today: true, disabled: true, hideNavigation: true
+  }))
+  const trigger = container.querySelector('.DayPicker button')
+  await click(trigger)
+  const dialog = container.querySelector('[role=dialog]')
+  assert.ok(dialog)
+  assert.ok(dialog.contains(document.activeElement), 'El foco debe permanecer dentro del calendario')
+  await key(document.activeElement, 'Escape')
+  assert.ok(!container.querySelector('[role=dialog]'))
+  assert.ok(document.activeElement === trigger)
+})
 
 function calendarDay(isoDate) {
   const button = container.querySelector('[data-day="' + isoDate + '"] button');

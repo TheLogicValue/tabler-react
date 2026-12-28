@@ -101,21 +101,22 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
       }
     };
   });
-  const closeCalendar = () => {
+  // StrictMode also deactivates the trap during remount. Only user actions close the calendar.
+  const dismissCalendar = () => {
     setIsCalendarOpen(false);
-    buttonRef.current?.focus();
+    return true;
   };
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.currentTarget.value);
   };
   const handleButtonClick = () => {
-    setIsCalendarOpen(true);
+    setIsCalendarOpen(open => !open);
   };
   const handleDaySelect = (date: Date | undefined) => {
     if (date && !isAllowedDate(date)) return;
     if (date) {
       setInputValue(format(date, inputFormat));
-      closeCalendar();
+      setIsCalendarOpen(false);
     } else {
       setInputValue('');
     }
@@ -123,17 +124,18 @@ const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DateP
   return <div>
             <div ref={setReferenceElement} className={inputError ? "DayPicker DayPicker--invalid" : "DayPicker"}>
                 <input ref={inputRef} type="text" aria-invalid={inputError ? true : undefined} aria-describedby={inputError ? errorId : undefined} placeholder={format(currentDay, inputFormat)} value={inputValue} onChange={handleInputChange} className="input-reset pa2 ma2 bg-white black ba" />
-                <button ref={buttonRef} type="button" aria-label="Pick a date" onClick={handleButtonClick}>
+                <button ref={buttonRef} type="button" aria-label="Pick a date" aria-haspopup="dialog" aria-expanded={isCalendarOpen} onClick={handleButtonClick}>
                     <Icon prefix="fe" name="calendar" />
                 </button>
             </div>
             {inputError && <div id={errorId} className="datepicker-error" role="alert">{inputError}</div>}
             {isCalendarOpen && <FocusTrap active focusTrapOptions={{
-      initialFocus: false,
+      delayInitialFocus: false,
       fallbackFocus: () => floating.refs.floating.current ?? buttonRef.current ?? document.body,
+      setReturnFocus: () => buttonRef.current ?? false,
+      escapeDeactivates: dismissCalendar,
       allowOutsideClick: true,
-      clickOutsideDeactivates: true,
-      onDeactivate: closeCalendar
+      clickOutsideDeactivates: event => !buttonRef.current?.contains(event.target as Node) && dismissCalendar()
     }}>
                     <div tabIndex={-1} style={floating.floatingStyles} className="dialog-sheet" data-placement={floating.placement} ref={floating.refs.setFloating} role="dialog">
                         <DayPicker {...calendarProps} className={["tabler-datepicker-calendar", calendarProps.className].filter(Boolean).join(" ")} autoFocus={isCalendarOpen} mode="single" defaultMonth={selected && isValid(selected) ? selected : dateIniData} selected={selected} onSelect={handleDaySelect} disabled={getDisabledDays()} today={currentDay} startMonth={fromMonth || calendarProps.startMonth || defaultFromMonth} endMonth={toMonth || calendarProps.endMonth || defaultToMonth} locale={es} captionLayout="label" />

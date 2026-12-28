@@ -512,6 +512,7 @@
       "ref.current.value devuelve un Date permitido o Invalid Date. Comprueba Number.isNaN(value.getTime()) antes de utilizarlo.",
       "disabled=true bloquea todos los días; los matchers explícitos tienen prioridad sobre los límites histórico/futuro.",
       "fromMonth y toMonth limitan la navegación del calendario, no sustituyen los matchers de selección.",
+      "Tab y Mayús+Tab recorren el calendario. Al elegir una fecha o pulsar Escape, el foco vuelve al botón. Si haces clic en otro campo, el calendario se cierra y ese campo recibe el foco.",
       "Las propiedades adicionales del calendario se recogen, pero mode, selected, onSelect, disabled, locale y otras opciones del wrapper tienen prioridad. El onSelect externo no es un callback público de cambio del campo.",
       "Las fuentes exportan DatePickerProps y DatePickerHandle. La referencia conserva value y reset(); los callbacks de día y las opciones adicionales compatibles proceden de los tipos de react-day-picker. El wrapper mantiene la selección single y la validación existente."
     ],
