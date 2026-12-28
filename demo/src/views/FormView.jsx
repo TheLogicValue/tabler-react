@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { Alert, Button, DatePicker, Form, Grid } from 'tabler-react'
-import { categoryOptions } from '../data.js'
+import { categoryOptions, funds } from '../data.js'
 import { Result, Scenario } from '../shared.jsx'
 
 const initialDate = new Date(2026, 9, 15)
@@ -8,6 +8,20 @@ const issuerOptions = [
   { value: 'issuers', label: 'Emisores' },
   { value: 'parent-issuers', label: 'Emisores Padre' },
 ]
+const fundOptions = funds.slice(0, 3).map(({ id, name, category }) => ({ value: id, label: name, category }))
+const article8Funds = fundOptions.filter(fund => fund.category === 'Artículo 8')
+
+function FilteredFunds() {
+  const [filtered, setFiltered] = useState(false)
+  const [selected, setSelected] = useState(fundOptions)
+  const options = filtered ? article8Funds : fundOptions
+  return <Scenario title="Fondos por categoría" description="Activa el filtro y pulsa «Seleccionar todos». La selección debe quedarse en Atlas Global y Cedro Europa. Pulsa de nuevo para vaciarla." components={['Form.Checkbox', 'Form.SelectMultiple']}>
+    <Form.Group><Form.Checkbox label="Solo fondos del artículo 8" checked={filtered} onChange={event => setFiltered(event.target.checked)} /></Form.Group>
+    <Form.SelectMultiple name="fondos" placeholder="Seleccionar fondos" aria-label="Buscar fondos" options={options} value={selected} onChange={setSelected} />
+    <p className="muted mt-4 mb-1">Última selección de fondos</p>
+    <Result>{selected.length ? selected.map(fund => fund.label).join(', ') : 'Ningún fondo'}</Result>
+  </Scenario>
+}
 
 export default function FormView() {
   const dateRef = useRef(null)
@@ -34,7 +48,7 @@ export default function FormView() {
     dateRef.current?.reset(); setError(''); setResult(null)
   }
   return <><Grid.Row className="demo-card-row"><Grid.Col width={12} lg={8}>
-    <Scenario title="Configuración de una cartera" description="Edita los campos, busca una clasificación y selecciona una fecha. La fecha admite como máximo hoy, tanto al escribir como al seleccionar. Guardar valida el formulario y muestra sus valores; no se envía nada a un servidor." components={['Form', 'DatePicker', 'Button', 'Alert']}>
+    <Scenario title="Configuración de una cartera" description="Escribe 4/2/2026 o 04/02/2026 y guarda para comprobar que ambas fechas dan el mismo resultado. El año debe tener cuatro cifras y la fecha no puede ser posterior a hoy. Los datos se guardan solo en esta página." components={['Form', 'DatePicker', 'Button', 'Alert']}>
       <Form onSubmit={save}>
         <div className="form-group"><label className="field-label">Nombre de la cartera<Form.Input name="portfolioName" value={name} onChange={e => setName(e.target.value)} placeholder="Nombre de prueba" invalid={!!error && !name.trim()} /></label></div>
         <Form.Group label="Clasificación (react-select)" htmlFor="demo-classification"><Form.SelectReact inputId="demo-classification" aria-label="Clasificación de la cartera" value={category} onChange={setCategory} options={categoryOptions} isClearable placeholder="Busca una clasificación…" /></Form.Group>
@@ -55,6 +69,8 @@ export default function FormView() {
       <Form.SelectMultiple name="Selección" placeholder="Seleccionar emisores" aria-label="Buscar emisores" options={issuerOptions} value={issuers} onChange={setIssuers} />
       <p className="muted mt-4">Seleccionados: {issuers.length ? issuers.map(option => option.label).join(', ') : 'ninguno'}</p>
     </Scenario>
+  </Grid.Col><Grid.Col width={12} lg={6}>
+    <FilteredFunds />
   </Grid.Col></Grid.Row>
   <Grid.Row className="demo-card-row"><Grid.Col width={12} lg={6}>
     <Scenario title="Límites y días deshabilitados" description="Por defecto el límite es hoy, también al escribir. Histórico y Futuro usan el 15/10/2026 como límite explícito inclusivo. Los otros modos prueban días deshabilitados. Los ejemplos con límite explícito navegan entre septiembre y noviembre de 2026." components={['DatePicker', 'Form']}>

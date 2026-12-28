@@ -22,17 +22,20 @@ export type FormSelectMultipleProps<Option extends FormSelectOption = FormSelect
   readonly isDisabled?: boolean;
 };
 function FormSelectMultiple<Option extends FormSelectOption = FormSelectOption>(props: FormSelectMultipleProps<Option>): React.ReactNode {
+  const keyOf = props.getOptionValue ?? ((option: Option | SelectAllOption) => option.value);
+  const optionKeys = new Set(props.options.map(keyOf));
+  const currentValue = props.value.filter(item => optionKeys.has(keyOf(item)));
   const header = () => {
     if (props.icon != null) {
       return <Icon className="mr-2" name={props.icon} />;
     } else {
-      switch (props.value.length) {
+      switch (currentValue.length) {
         case 0:
           return props.placeholder;
         case 1:
-          return props.value[0].label;
+          return currentValue[0].label;
         default:
-          return props.value.length + " " + props.name + " de " + props.options.length;
+          return currentValue.length + " " + props.name + " de " + props.options.length;
       }
     }
   };
@@ -57,13 +60,14 @@ function FormSelectMultiple<Option extends FormSelectOption = FormSelectOption>(
       cursor: "pointer"
     })
   };
-  const keyOf = props.getOptionValue ?? ((option: Option | SelectAllOption) => option.value);
   const disabled = (option: Option | SelectAllOption) => props.isOptionDisabled
-    ? props.isOptionDisabled(option, props.value)
+    ? props.isOptionDisabled(option, currentValue)
     : "isDisabled" in option && !!option.isDisabled;
-  const selected = new Set(props.value.map(keyOf));
+  const selected = new Set(currentValue.map(keyOf));
   const selectable = new Set(props.options.filter(option => !disabled(option)).map(keyOf));
-  const allSelected = selectable.size > 0 && Array.from(selectable).every(key => selected.has(key));
+  // After the options shrink, the first select-all must replace stale values with the current options.
+  const allSelected = currentValue.length === props.value.length && selectable.size > 0 &&
+    Array.from(selectable).every(key => selected.has(key));
   const isOptionSelected = (option: Option | SelectAllOption) => option.value === selectAllOption.value
     ? allSelected
     : selected.has(keyOf(option));
@@ -80,12 +84,12 @@ function FormSelectMultiple<Option extends FormSelectOption = FormSelectOption>(
       props.onChange(props.options.filter(item => selectable.has(keyOf(item)) || selected.has(keyOf(item))), actionMeta);
     } else if ((action === "deselect-option" && option?.value === selectAllOption.value) ||
       (action === "remove-value" && removedValue.value === selectAllOption.value)) {
-      props.onChange(props.value.filter(item => !selectable.has(keyOf(item))), actionMeta);
+      props.onChange(currentValue.filter(item => !selectable.has(keyOf(item))), actionMeta);
     } else {
       props.onChange(newValue.filter((item): item is Option => item.value !== selectAllOption.value), actionMeta);
     }
   };
-  return <Dropdown triggerContent={header()} items={<ReactSelect<Option | SelectAllOption, true> {...props} isOptionSelected={isOptionSelected} isOptionDisabled={isOptionDisabled} options={[selectAllOption, ...props.options]} onChange={onChange} placeholder="" value={props.value} menuIsOpen isDisabled={props.isDisabled} hideSelectedOptions={false} closeMenuOnSelect={false} isMulti components={{
+  return <Dropdown toggle triggerContent={header()} items={<ReactSelect<Option | SelectAllOption, true> {...props} isOptionSelected={isOptionSelected} isOptionDisabled={isOptionDisabled} options={[selectAllOption, ...props.options]} onChange={onChange} placeholder="" value={currentValue} menuIsOpen isDisabled={props.isDisabled} hideSelectedOptions={false} closeMenuOnSelect={false} isMulti components={{
     MultiValueContainer: () => null,
     DropdownIndicator: () => null,
     IndicatorSeparator: () => null

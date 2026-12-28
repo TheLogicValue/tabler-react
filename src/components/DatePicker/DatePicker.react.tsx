@@ -26,7 +26,7 @@ export type DatePickerHandle = {
 const inputFormat = 'dd/MM/yyyy';
 function parseInputDate(value: string, referenceDay: Date): Date {
   // date-fns accepts partial years even with yyyy, so check the full input first.
-  return /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? parse(value, inputFormat, referenceDay) : new Date(NaN);
+  return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(value) ? parse(value, inputFormat, referenceDay) : new Date(NaN);
 }
 
 const DayPickerTLV = forwardRef<DatePickerHandle, DatePickerProps>((props: DatePickerProps, ref) => {

@@ -505,7 +505,7 @@
   "DatePicker": {
     "summary": "Campo de fecha con calendario, validación y referencia pública.",
     "behavior": [
-      "El campo exige dd/MM/yyyy con dos dígitos para el día y el mes y cuatro para el año. Al escribir y al seleccionar se aplican las mismas restricciones en la zona horaria local.",
+      "Puedes escribir el día y el mes con una o dos cifras y el año con cuatro. Por ejemplo, 4/2/2026 y 04/02/2026 representan el 4 de febrero. El campo y el calendario aplican las mismas restricciones en la zona horaria local.",
       "En modo histórico el máximo predeterminado es hoy, inclusive, y se actualiza al pasar la medianoche; lastDate establece otro límite.",
       "date tiene prioridad para el valor inicial. En su ausencia se parte de dateIni o del día actual; sin today se restan previousDay o un día por defecto.",
       "El estado del campo es interno: cambiar date no lo convierte en un control continuo. reset() aplica otra vez la fecha inicial calculada.",
@@ -632,7 +632,7 @@
       "Form.Select admite un array de cadenas cuando multiple=true. La propiedad readOnly se conserva en el HTML heredado, pero un select nativo no ofrece ese modo: utiliza disabled si necesitas bloquearlo.",
       "Form.SelectReact conserva los tipos de opciones de react-select: onChange recibe una opción (o null) en modo simple y un array en modo múltiple, seguido de ActionMeta. selectRef apunta a la instancia de react-select. isDisabled, isClearable e isMulti controlan estos estados; disabled, clearable y multiple son opciones heredadas que no sustituyen a las anteriores.",
       "Form.SelectReact coloca el menú en menuTarget o document.body y usa isFixedMenu para posicionamiento fijo. En servidor representa un campo deshabilitado. Al hidratarlo, el selector toma el valor del consumidor. Sus styles, components y classNamePrefix están fijados por el wrapper; los que aporte el consumidor no los sustituyen. En modo deshabilitado muestra disabledValue, por defecto -, y deja vacía la selección visual.",
-      "Form.SelectMultiple requiere options, value y onChange. Seleccionar todos respeta isOptionDisabled o el indicador isDisabled de cada opción y conserva las opciones bloqueadas que ya estaban seleccionadas. ActionMeta puede identificar el marcador interno <SELECT_ALL>. Conserva los objetos originales y el estado lo mantiene el consumidor.",
+      "Form.SelectMultiple requiere options, value y onChange. Si cambian las opciones, la siguiente selección descarta los valores que ya no están en options. «Seleccionar todos» respeta isOptionDisabled o isDisabled y conserva las opciones bloqueadas que siguen en la lista y ya estaban seleccionadas. El consumidor mantiene el estado. ActionMeta puede identificar el marcador interno <SELECT_ALL>.",
       "Form.DatePicker es el selector heredado con tres selects, distinto del DatePicker desplegable. defaultDate solo inicializa el estado; format utiliza dd/mm/yyyy en el orden deseado. Lee y actualiza la fecha en UTC. Al cambiar de mes o año ajusta el día al último válido del mes de destino.",
       "Form.Textarea mantiene el nombre maxlength y acepta value vacío o cero. Solo usa children si value es null o undefined. El consumidor activa el popover de Form.Help."
     ],

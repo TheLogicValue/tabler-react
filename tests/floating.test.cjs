@@ -657,6 +657,61 @@ test('Form.SelectMultiple aplica Seleccionar todos solo a las opciones habilitad
   assert.deepEqual(changes[1], [[locked], 'deselect-option'])
 })
 
+test('Form.SelectMultiple selecciona solo las opciones actuales tras reducir la lista', async () => {
+  const funds = ['Alfa', 'Beta', 'Gamma'].map(label => ({ value: label, label }))
+  const current = funds.slice(0, 2)
+  const changes = []
+  function Selection({ options }) {
+    const [value, setValue] = React.useState(funds)
+    return React.createElement(components.Form.SelectMultiple, {
+      options, value, name: 'fondos',
+      onChange: (selection, action) => { changes.push([selection, action.action]); setValue(selection) },
+    })
+  }
+  await render(React.createElement(Selection, { options: funds }))
+  await React.act(async () => root.render(React.createElement(Selection, { options: current })))
+  assert.equal(container.querySelector('button').textContent, '2 fondos de 2')
+  await click(container.querySelector('button'))
+  const all = () => [...container.querySelectorAll('[role=option]')].find(option => option.textContent === 'Seleccionar todos')
+  await click(all())
+  assert.deepEqual(changes, [[current, 'select-option']])
+  if (!all()) await click(container.querySelector('button'))
+  await click(all())
+  assert.deepEqual(changes[1], [[], 'deselect-option'])
+})
+
+test('Form.SelectMultiple descarta valores ausentes y conserva los bloqueados al cambiar una opción', async () => {
+  const available = { value: 1, label: 'Disponible' }
+  const locked = { value: 2, label: 'Bloqueada', isDisabled: true }
+  const removed = { value: 3, label: 'Eliminada' }
+  const changes = []
+  await render(React.createElement(components.Form.SelectMultiple, {
+    options: [available, locked], value: [{ ...locked }, removed], name: 'fondos',
+    onChange: selection => changes.push(selection),
+  }))
+  assert.equal(container.querySelector('button').textContent, 'Bloqueada')
+  await click(container.querySelector('button'))
+  await click([...container.querySelectorAll('[role=option]')].find(option => option.textContent === 'Disponible'))
+  assert.deepEqual(changes, [[locked, available]])
+})
+
+test('Form.SelectMultiple permite elegir tras sustituir todas las opciones sin placeholder', async () => {
+  const removed = { value: 1, label: 'Anterior' }
+  const replacement = { value: 2, label: 'Nueva' }
+  const changes = []
+  const field = options => React.createElement(components.Form.SelectMultiple, {
+    options, value: [removed], isOptionDisabled: (_, selection) => selection.length >= 1,
+    onChange: selection => changes.push(selection),
+  })
+  await render(field([removed]))
+  await React.act(async () => root.render(field([replacement])))
+  await click(container.querySelector('button'))
+  const option = [...container.querySelectorAll('[role=option]')].find(item => item.textContent === 'Nueva')
+  assert.equal(option.getAttribute('aria-disabled'), 'false')
+  await click(option)
+  assert.deepEqual(changes, [[replacement]])
+})
+
 test('Form.SelectMultiple respeta isOptionDisabled y compara las opciones por valor', async () => {
   const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
   const changes = []
@@ -664,10 +719,11 @@ test('Form.SelectMultiple respeta isOptionDisabled y compara las opciones por va
     options, value: [options[1], { value: 'c', label: 'C' }], name: 'elementos', isOptionDisabled,
     onChange: selection => changes.push(selection),
   })
-  await render(field((option, selected) => option.value === 'b' && selected.length === 2))
+  await render(field((option, selected) => option.value === 'b' && selected.length === 1))
   await click(container.querySelector('button'))
   const all = () => container.querySelector('[role=option]')
   assert.equal(all().getAttribute('aria-selected'), 'false')
+  assert.equal(container.querySelector('[role=option]:last-child').getAttribute('aria-disabled'), 'true')
   await click(all())
   assert.deepEqual(changes, [options])
   await React.act(async () => root.render(field(option => option.value !== '<SELECT_ALL>')))
@@ -1102,15 +1158,15 @@ test('DatePicker procesa escritura válida e inválida y reset restaura campo y 
 });
 
 
-test('DatePicker exige dd/mm/aaaa completo en el campo y la referencia pública', async () => {
+test('DatePicker rechaza fechas imposibles y años incompletos en el campo y la referencia pública', async () => {
   const ref = React.createRef()
   await render(React.createElement(components.DatePicker, {
     ref, date: new Date(2026, 9, 15), lastDate: new Date(2026, 11, 31),
   }))
   const input = container.querySelector('.DayPicker input')
-  for (const partial of ['01/01/2', '01/01/20', '01/01/202', '1/1/2026']) {
-    await typeDate(partial)
-    assert.equal(input.value, partial)
+  for (const invalid of ['01/01/2', '01/01/20', '01/01/202', '4/2/26', '29/2/2026']) {
+    await typeDate(invalid)
+    assert.equal(input.value, invalid)
     assert.equal(input.checkValidity(), false)
     assert.equal(input.getAttribute('aria-invalid'), 'true')
     assert.match(container.querySelector('[role=alert]').textContent, /dd\/mm\/aaaa/)
@@ -1120,6 +1176,25 @@ test('DatePicker exige dd/mm/aaaa completo en el campo y la referencia pública'
   assert.equal(input.checkValidity(), true)
   assert.equal(container.querySelector('[role=alert]'), null)
   assert.equal(ref.current.value.getTime(), new Date(2026, 0, 1).getTime())
+})
+
+test('DatePicker admite día y mes con o sin cero inicial en el formulario y la referencia pública', async () => {
+  const ref = React.createRef()
+  const date = new Date(2026, 1, 4)
+  await render(React.createElement('form', null, React.createElement(components.DatePicker, {
+    ref, date: new Date(2026, 1, 1), lastDate: date,
+  })))
+  const input = container.querySelector('.DayPicker input')
+  for (const value of ['4/2/2026', '04/2/2026', '4/02/2026', '04/02/2026']) {
+    await typeDate(value)
+    assert.equal(input.value, value)
+    assert.equal(input.form.checkValidity(), true, value)
+    assert.equal(input.getAttribute('aria-invalid'), null)
+    assert.equal(ref.current.value.getTime(), date.getTime())
+  }
+  await typeDate('5/2/2026')
+  assert.equal(input.form.checkValidity(), false)
+  assert.ok(Number.isNaN(ref.current.value.getTime()))
 })
 
 test('DatePicker permite hoy y rechaza mañana tanto en calendario como al escribir', async t => {
