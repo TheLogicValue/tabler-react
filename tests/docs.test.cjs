@@ -11,6 +11,16 @@ const read = file => JSON.parse(fs.readFileSync(path.join(project, file), 'utf8'
 const index = read('demo/src/component-docs-index.json')
 const document = name => read('demo/src/docs/generated/' + name + '.json')
 
+test('El extractor reconoce las propiedades propias y heredadas de un componente de clase', async () => {
+  const { extractApi, resolveExport } = await import('../demo/scripts/docs-source.mjs')
+  const component = resolveExport(path.join(__dirname, 'types/DocsHeritage.tsx'), 'default')
+  const { props } = extractApi(component)
+  assert.deepEqual(Object.fromEntries(props.map(prop => [prop.name, [prop.type, prop.optional]])), {
+    label: ['string', false],
+    disabled: ['boolean', true],
+  })
+})
+
 test('Las fichas corresponden al paquete público y sus subcomponentes existen', () => {
   assert.deepEqual(Object.keys(index).sort(), Object.keys(library).sort())
   for (const name of Object.keys(index)) {
@@ -244,7 +254,8 @@ test('Los ejemplos Markdown muestran HTML y JSX como texto sin ejecutarlos', () 
   const file = path.join(project, 'demo/src/docs/Markdown.jsx')
   const { code } = transformSync(fs.readFileSync(file, 'utf8'), {
     filename: file, babelrc: false, configFile: false,
-    presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], '@babel/preset-react'],
+    targets: { node: 'current' },
+    presets: [['@babel/preset-env', { modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'classic' }]],
   })
   const module = { exports: {} }
   new Function('require', 'module', 'exports', code)(require, module, module.exports)

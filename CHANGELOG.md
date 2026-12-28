@@ -2,10 +2,11 @@
 
 ## Dependencias de la biblioteca y la demo
 
-- La biblioteca y la demo usan Vite 8.4.6 y `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, Babel, ESLint y Playwright.
+- La biblioteca y la demo usan Vite 8.4.6 y `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, ESLint y Playwright.
+- La migración a Babel 8 requiere Node.js `^22.18.0 || >=24.11.0` para desarrollar y compilar la biblioteca y la demo.
 - DatePicker usa `focus-trap-react` 12.0.4. El calendario se mantiene abierto en `StrictMode` y conserva el foco incluso sin días disponibles.
 - El 28/12/2026, `npm audit` pasó de 15 avisos a 0 en la raíz y de 3 a 0 en la demo.
-- Pasaron las 422 pruebas con React 18 y 19. La demo también pasó las pruebas en Chrome.
+- Pasaron las 423 pruebas con React 18 y 19. La demo también pasó las pruebas en Chrome.
 
 # [1.41.5](https://github.com/thelogicvalue/tabler-react/compare/v1.41.4...v1.41.5) (2021-07-20)
 

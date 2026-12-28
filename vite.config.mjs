@@ -43,10 +43,12 @@ export default defineConfig({
           babelrc: false,
           configFile: false,
           sourceMaps: true,
+          // Keep the Babel 7 browser coverage when Babel 8 switches to Browserslist defaults.
+          targets: '>= 0%',
           presets: [
             ['@babel/preset-env', { modules: false }],
             ['@babel/preset-react', { runtime: 'classic' }],
-            ['@babel/preset-typescript', { onlyRemoveTypeImports: true, allowDeclareFields: true }],
+            ['@babel/preset-typescript', { onlyRemoveTypeImports: true }],
           ],
           plugins: [
             '@babel/plugin-transform-runtime',

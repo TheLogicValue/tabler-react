@@ -79,9 +79,9 @@ export function extractApi(info) {
   function typeProperties(type, seen = new Set(), owner = info) {
     if (!type) return
     if (['TSTypeAnnotation', 'TSParenthesizedType'].includes(type.type)) return typeProperties(type.typeAnnotation, seen, owner)
-    const reference = type.type === 'TSTypeReference' ? type.typeName : type.type === 'TSExpressionWithTypeArguments' ? type.expression : null
+    const reference = type.type === 'TSTypeReference' ? type.typeName : type.type === 'TSInterfaceHeritage' ? type.expression : null
     if (reference?.name === 'Omit' && type.type === 'TSTypeReference') {
-      const [source, excluded] = type.typeParameters?.params ?? type.typeArguments?.params ?? []
+      const [source, excluded] = type.typeArguments?.params ?? []
       const names = (excluded?.type === 'TSUnionType' ? excluded.types : [excluded]).filter(Boolean)
         .map(item => item.type === 'TSLiteralType' ? item.literal.value : null).filter(name => typeof name === 'string')
       const previous = new Map(props)
@@ -137,7 +137,7 @@ export function extractApi(info) {
   if (target.type === 'CallExpression') target = target.arguments.find(item => ['ArrowFunctionExpression', 'FunctionExpression'].includes(item.type)) ?? target
   if (target.type === 'CallExpression') target = target.arguments.map(item => info.bindings.get(item.name)).find(item => item && ['FunctionDeclaration', 'ArrowFunctionExpression', 'FunctionExpression'].includes(item.type)) ?? target
   if (target.params) pattern(target.params[0])
-  if (target.type === 'ClassDeclaration') typeProperties(target.superTypeParameters?.params[0])
+  if (target.type === 'ClassDeclaration') typeProperties(target.superTypeArguments?.params[0])
   const parameter = target.params?.[0]?.name
   walk(target, node => {
     if (node.type === 'MemberExpression' && node.object.name === parameter && !node.computed && parameter) property(node.property.name)

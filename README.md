@@ -42,7 +42,7 @@ For more examples and documentation see the [demo website](https://thelogicvalue
 
 Para desarrollar, compilar y ejecutar las comprobaciones de la biblioteca y la demo:
 
-- El proyecto requiere **Node.js** en el rango `^20.19.0 || ^22.13.0 || >=24.0.0` por los requisitos de Vite y ESLint. Se recomienda Node 24.x, la versión que utiliza GitHub Actions.
+- Babel 8 requiere **Node.js** `^22.18.0 || >=24.11.0`. Para la biblioteca y la demo se recomienda Node 24.x a partir de 24.11.0, como en GitHub Actions.
 - Se admite **npm 11.x**. El campo `packageManager` indica 11.19.0 como versión de referencia.
 
 Ambos `package.json` declaran estos requisitos en `devEngines`. npm los comprueba al instalar o ejecutar scripts desde cada proyecto: una versión incompatible de Node detiene la operación y otra versión de npm genera un aviso, sin bloquearla únicamente por ese motivo. Los requisitos se aplican al trabajo sobre las fuentes, incluidas las instalaciones desde Git que ejecutan `prepare`. El paquete ya compilado no añade una restricción `engines` a los consumidores; cada aplicación mantiene los requisitos de sus propias herramientas y dependencias.
@@ -67,8 +67,7 @@ Usa `npm install` para añadir o actualizar dependencias y guarda el `package-lo
 
 El `.npmrc` de la raíz activa `legacy-peer-deps` porque los plugins de ESLint todavía declaran compatibilidad hasta ESLint 9. Esta excepción se conserva para el desarrollo de la biblioteca; los consumidores mantienen su configuración de npm y la demo se instala sin esa excepción.
 
-The build uses Vite in library mode with `src/index.ts` as its only entry point.
-Babel compiles the TypeScript/TSX sources. TypeScript checks the library and emits declarations for consumers.
+Vite compila la biblioteca desde una única entrada, `src/index.ts`. Babel 8 transforma los archivos TypeScript y TSX con el modo JSX clásico y mantiene los objetivos de navegador de Babel 7. Vite conserva la salida ES2015. TypeScript comprueba los tipos y genera las declaraciones para los consumidores.
 
 La configuración de Babel utilizada por la compilación está en `vite.config.mjs`. Las implementaciones, las entradas públicas y los tipos de eventos están en TypeScript. Se han retirado las fuentes Flow, `@babel/preset-flow`, `hermes-eslint`, `.flowconfig`, `flow-typed` y `scripts/runflow`. La compilación publica declaraciones `.d.ts` junto a los bundles; no publica `.js.flow`.
 
