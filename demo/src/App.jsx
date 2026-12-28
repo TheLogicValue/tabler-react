@@ -41,7 +41,7 @@ function Overview() {
       <div className="intro-diagram" aria-label="Flujo de la demo">
         <div><Icon name="package" /><strong>Tabler</strong><small>Biblioteca local</small></div>
         <span className="diagram-arrow">→</span>
-        <div><Icon name="monitor" /><strong>Demo Tabler</strong><small>Consumidor Vite 7</small></div>
+        <div><Icon name="monitor" /><strong>Demo Tabler</strong><small>Consumidor Vite {__DEMO_VITE_VERSION__.split('.')[0]}</small></div>
       </div>
     </div>
     <Grid.Row className="demo-card-row">

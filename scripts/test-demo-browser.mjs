@@ -6,12 +6,21 @@ const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIG
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   const errors = []
-  page.on('response', response => { if (response.status() >= 400) console.error(`HTTP ${response.status()}: ${response.url()}`) })
+  const chunks = new Set()
+  page.on('request', request => {
+    const chunk = new URL(request.url()).pathname.match(/\/assets\/(index|chart-engine|chart-renderer|vendor-ag-grid)-[^/]+\.js$/)
+    if (chunk) chunks.add(chunk[1])
+  })
+  page.on('response', response => { if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`) })
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await page.goto(process.env.DEMO_URL || 'http://127.0.0.1:5174/')
   await page.getByRole('heading', { name: 'Prueba los flujos que ya utilizas.' }).waitFor()
-  assert.equal(await page.locator('link[rel=modulepreload][href*="chart-engine-"], link[rel=modulepreload][href*="chart-renderer-"]').count(), 0, 'La portada no debe precargar ECharts')
+  // The dev server serves individual modules. Only the build has named chunks.
+  const built = chunks.has('index')
+  for (const name of ['chart-engine', 'chart-renderer', 'vendor-ag-grid']) {
+    assert.ok(!chunks.has(name), `La portada no debe cargar ${name}`)
+  }
   async function componentsPage(name) {
     await page.getByRole('navigation', { name: 'Ejemplos de componentes' }).getByText('Componentes', { exact: true }).click()
     await page.getByRole('navigation', { name: 'Ejemplos de componentes' }).getByText(name, { exact: true }).click()
@@ -39,6 +48,11 @@ try {
   await page.getByText('Configuración guardada localmente', { exact: true }).waitFor()
   await page.getByText('Revisión de seguridad', { exact: true }).waitFor()
   console.log('Demo: form editing and submission passed')
+  await componentsPage('Tablas y datos')
+  await page.locator('.grid-demo .ag-cell').filter({ hasText: 'Atlas Global' }).first().click()
+  await page.getByRole('status').filter({ hasText: 'Fila seleccionada: Atlas Global' }).waitFor()
+  if (built) assert.ok(chunks.has('vendor-ag-grid'))
+  console.log('Demo: AG Grid row selection passed')
   for (const name of ['Gráficos y estados', 'Documentación', 'Cobertura de componentes']) {
     await page.getByRole('navigation', { name: 'Ejemplos de componentes' }).getByText(name, { exact: true }).click()
     await page.getByRole('heading', { name, exact: true }).waitFor()
@@ -51,8 +65,15 @@ try {
     await page.getByRole('heading', { name: content[name], exact: true }).waitFor()
     if (name === 'Gráficos y estados') {
       await page.locator('.echarts-for-react canvas').first().waitFor()
+      if (built) assert.ok(chunks.has('chart-engine') && chunks.has('chart-renderer'))
       await page.getByRole('combobox', { name: 'Periodo' }).selectOption('2025')
       await page.getByText('Cobertura al cierre de 2025', { exact: true }).waitFor()
+    }
+    if (name === 'Documentación') {
+      await page.locator('.docs-index-entry').getByText('Button', { exact: true }).click()
+      await page.getByRole('heading', { name: 'Prueba las propiedades' }).waitFor()
+      await page.reload()
+      await page.getByRole('heading', { name: 'Prueba las propiedades' }).waitFor()
     }
     console.log('Demo: route ' + name + ' passed')
   }

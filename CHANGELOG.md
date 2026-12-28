@@ -2,7 +2,7 @@
 
 ## Dependencias de la biblioteca y la demo
 
-- La biblioteca y la demo usan `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, Vite, Babel, ESLint y Playwright.
+- La biblioteca y la demo usan Vite 8.4.6 y `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, Babel, ESLint y Playwright.
 - El 28/12/2026, `npm audit` pasó de 15 avisos a 0 en la raíz y de 3 a 0 en la demo.
 - Pasaron las 418 pruebas con React 18 y 19. La demo también pasó las pruebas en Chrome.
 

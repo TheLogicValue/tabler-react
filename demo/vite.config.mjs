@@ -36,7 +36,7 @@ export default defineConfig({
     // The budget plugin enforces 500 kB for application/chart chunks and 1 MB
     // only for the isolated, generated AG Grid 32 vendor module.
     chunkSizeWarningLimit: 1000,
-    rollupOptions: {
+    rolldownOptions: {
       onwarn(warning, warn) {
         // React Router's RSC directive has no meaning in this client-only SPA.
         // Keep every other warning visible, including directives from other code.
@@ -44,13 +44,15 @@ export default defineConfig({
         warn(warning)
       },
       output: {
-        onlyExplicitManualChunks: true,
-        manualChunks(id) {
-          const moduleId = id.replaceAll('\\', '/')
-          if (moduleId.includes('/node_modules/zrender/')) return 'chart-renderer'
-          if (moduleId.includes('/node_modules/echarts/')) return 'chart-engine'
-          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(moduleId)) return 'react-runtime'
-          if (/\/node_modules\/ag-grid-(community|react)\//.test(moduleId)) return 'vendor-ag-grid'
+        codeSplitting: {
+          // Group dependencies before their importers. In particular, zrender
+          // needs tslib initialized before the lazy ECharts entry runs.
+          groups: [
+            { name: 'chart-renderer', test: /\/node_modules\/zrender\// },
+            { name: 'chart-engine', test: /\/node_modules\/echarts\// },
+            { name: 'react-runtime', test: /\/node_modules\/(react|react-dom|scheduler)\// },
+            { name: 'vendor-ag-grid', test: /\/node_modules\/ag-grid-(community|react)\// },
+          ],
         },
       },
     },

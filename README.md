@@ -107,7 +107,7 @@ La biblioteca mantiene `echarts-for-react` como dependencia externa del bundle: 
 
 ## Laboratorio Tabler: demo de integración
 
-Laboratorio Tabler (`demo/`) es un consumidor independiente con React 19, React Router 7, Vite 7 y AG Grid Community 32. Incluye ejemplos de los componentes más utilizados en un consumidor de referencia. No necesita una API, datos reales ni licencia de AG Grid Enterprise.
+Laboratorio Tabler (`demo/`) es un consumidor independiente con React 19, React Router 7 y AG Grid Community 32. La demo y la biblioteca utilizan la misma versión de Vite 8. La demo incluye ejemplos de los componentes más utilizados y funciona sin API, datos reales ni licencia de AG Grid Enterprise.
 
 Desde la raíz, prepara la biblioteca y las dependencias de la demo:
 
@@ -180,7 +180,7 @@ La cobertura de un componente en la demo no certifica todas sus variantes ni sus
 
 La demo carga el motor modular de ECharts al mostrar el primer gráfico. La biblioteca conserva su dependencia de `echarts-for-react` y admite el renderizado del contenedor de cada gráfico desde las entradas ESM y CommonJS. `LineChart` y `BarChart` retiran las series eliminadas al actualizar sus datos. Sin `getLegend`, `LineChart` conserva la selección del usuario.
 
-La compilación separa React, ECharts y su renderer para permitir su caché independiente. AG Grid 32 se distribuye como un módulo generado grande: queda aislado en `vendor-ag-grid` y se carga al entrar en «Tablas y datos». `demo/scripts/bundle-budget.mjs` hace fallar la compilación si cualquier archivo JavaScript supera 500 kB, con una excepción explícita de 1 MB para ese único vendor. El umbral general de aviso de Vite se ajusta a esa excepción; el resto de archivos sigue sujeto al presupuesto más estricto. La demo descarta únicamente el aviso de directiva `use client` de React Router, que no se aplica a esta SPA de cliente.
+La demo configura [la división del código de Rolldown](https://rolldown.rs/reference/OutputOptions.codeSplitting) para que el navegador pueda guardar React, ECharts y su motor de renderizado en caché por separado. AG Grid 32 queda aislado en `vendor-ag-grid` y se carga al entrar en «Tablas y datos». `demo/scripts/bundle-budget.mjs` limita cada archivo JavaScript a 500 kB y admite hasta 1 MB para `vendor-ag-grid`. La demo descarta únicamente el aviso de directiva `use client` de React Router, que no se aplica a esta SPA de cliente.
 
 El CSS publicado ya no contiene el hack antiguo `*display`. Las rutas de imágenes heredadas de la hoja principal están desactivadas y las fuentes locales se comprueban después de compilar mediante `npm test`.
 
@@ -417,8 +417,9 @@ npm run test:security:browser
 ```
 
 Con la demo arrancada mediante `npm --prefix demo run dev`, `npm run test:demo:browser`
-comprueba navegación, menús, confirmación del modal, edición y envío del formulario
-y las rutas de gráficos, documentación y cobertura. `DEMO_URL` permite cambiar la
+comprueba la navegación, los menús, el modal, el formulario, la selección de filas
+en AG Grid, los gráficos, la recarga de una ficha y la cobertura. Con la demo
+compilada también verifica la carga diferida de AG Grid y ECharts. `DEMO_URL` permite cambiar la
 dirección y `PLAYWRIGHT_CHANNEL` selecciona el navegador también en esta prueba.
 
 La prueba de navegador incluye un control positivo inocuo para comprobar que el
