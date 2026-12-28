@@ -42,8 +42,8 @@ For more examples and documentation see the [demo website](https://thelogicvalue
 
 Para desarrollar, compilar y ejecutar las comprobaciones de la biblioteca y la demo:
 
-- **Node.js:** `^20.19.0 || ^22.13.0 || >=24.0.0`, según los requisitos combinados de Vite y ESLint. Se recomienda Node 24.x; la revisión actual se ha ejecutado con 24.22.1.
-- **npm recomendado:** 11.x. El campo `packageManager` indica 11.19.0 como versión de referencia; se admiten otras versiones 11.x, incluida 11.17.0, utilizada en esta revisión.
+- El proyecto requiere **Node.js** en el rango `^20.19.0 || ^22.13.0 || >=24.0.0` por los requisitos de Vite y ESLint. Se recomienda Node 24.x, la versión que utiliza GitHub Actions.
+- Se admite **npm 11.x**. El campo `packageManager` indica 11.19.0 como versión de referencia.
 
 Ambos `package.json` declaran estos requisitos en `devEngines`. npm los comprueba al instalar o ejecutar scripts desde cada proyecto: una versión incompatible de Node detiene la operación y otra versión de npm genera un aviso, sin bloquearla únicamente por ese motivo. Los requisitos se aplican al trabajo sobre las fuentes, incluidas las instalaciones desde Git que ejecutan `prepare`. El paquete ya compilado no añade una restricción `engines` a los consumidores; cada aplicación mantiene los requisitos de sus propias herramientas y dependencias.
 
@@ -345,7 +345,7 @@ npm run typecheck
 
 `tsconfig.json` activa `strict`, `isolatedModules` y `noEmit`. Incluye todas las fuentes TypeScript, las entradas públicas y los ejemplos de contrato en `tests/types/`, sin habilitar `allowJs`. Incluye las declaraciones ES2016.Array.Include y ES2022.String para los usos existentes de Array.includes y String.at, y ES2020.Intl para las declaraciones de date-fns, sin cambiar el target ES2015 ni añadir código de ejecución. Las pruebas de tipos aceptan los usos públicos válidos de las familias migradas y exigen errores para propiedades incorrectas, incluidos los eventos, referencias y raíces de los controles. Los cambios nuevos deben conservar los contratos públicos y pasar la comprobación estricta; añadir `any` o ignorar errores no sustituye esa revisión.
 
-Se utiliza TypeScript 6.0.3 porque el parser `@typescript-eslint` 8.72.0 declara soporte para TypeScript menor que 6.1 y para ESLint 10. El build de Vite transpila con Babel y comprueba los tipos antes de emitir las declaraciones. `typecheck` comprueba además los contratos de pruebas y forma parte de `npm run check`.
+La biblioteca utiliza TypeScript 6.0.3. Tanto `@typescript-eslint/parser` como `@typescript-eslint/eslint-plugin` están en la versión 8.77.0 y admiten TypeScript `>=4.8.4 <6.1.0` y ESLint 10. Vite transpila con Babel y comprueba los tipos antes de emitir las declaraciones. `typecheck` comprueba además los contratos de pruebas y forma parte de `npm run check`.
 
 El catálogo y las fichas reconocen las entradas TypeScript, incluidos los tipos de propiedades y las APIs de los subcomponentes. Las pruebas de ejecución comprueban su salida a través del paquete compilado con React 19 y del consumidor aislado con React 18, incluidos los eventos de Icon y el reenvío de propiedades de Text. La demo continúa siendo JavaScript y consume el bundle ESM de la biblioteca.
 
@@ -361,6 +361,15 @@ Los plugins de React y accesibilidad utilizan el adaptador oficial `@eslint/comp
 Para compilar y ejecutar las pruebas de regresión de componentes, posicionamiento, foco y assets, usa `npm test` desde la raíz.
 
 ## Comprobaciones locales
+
+Cuando cambien las dependencias, revisa por separado los dos archivos de bloqueo. Desde la raíz, ejecuta las dos auditorías para incluir también las herramientas de desarrollo.
+
+```sh
+npm audit --include=dev
+npm --prefix demo audit --include=dev
+```
+
+Consulta el [historial de cambios](./CHANGELOG.md) para ver las versiones actualizadas y los resultados de la revisión. Los avisos de npm pueden variar a medida que se publican nuevos informes.
 
 Después de instalar las dependencias de la raíz y de la demo como se indica en Setup, puedes ejecutar todas las comprobaciones desde una terminal en la raíz:
 
