@@ -1,16 +1,26 @@
-# 2.0.1 (pendiente de publicación)
+# 2.0.1
+
+## Compatibilidad
+
+- Con Babel 8, el desarrollo, la compilación y la instalación desde Git requieren Node.js `^22.18.0 || >=24.11.0`.
+- `LoginPage` y `RegisterPage` usan `POST` por defecto si se omite `method`.
 
 ## Biblioteca y demo
 
-- DatePicker vuelve a admitir fechas como `4/2/2026` y exige las cuatro cifras del año.
-- En Form.SelectMultiple, «Seleccionar todos» descarta las opciones que desaparecen al filtrar. La demo incluye ambos casos en «Formularios y fechas».
-- La biblioteca y la demo usan Vite 8.4.6 y `echarts-for-react` 3.1.0. También se actualizaron React DayPicker, React Router DOM, ESLint y Playwright.
-- La migración a Babel 8 requiere Node.js `^22.18.0 || >=24.11.0` para desarrollar y compilar la biblioteca y la demo.
-- DatePicker usa `focus-trap-react` 12.0.4. El calendario se mantiene abierto en `StrictMode` y conserva el foco incluso sin días disponibles.
+- `DatePicker` exige cuatro cifras para el año y sigue admitiendo fechas como `4/2/2026`. Con `focus-trap-react` 12.0.4 conserva el foco en `StrictMode`. `Form.DatePicker` ajusta el fin de mes en UTC.
+- `Form.SelectMultiple` descarta las opciones ausentes al cambiar la selección y respeta las deshabilitadas. `Form.SelectReact` se activa tras la hidratación.
+- `BarChart` y `LineChart` eliminan series obsoletas. `AGGridTable` conserva los grupos de columnas anidadas.
+- Se corrigieron la navegación por teclado en menús y el cierre de modales tras operaciones asíncronas.
+- La biblioteca y la demo usan Vite 8.4.6 y `echarts-for-react` 3.1.0. Se añadieron ejemplos y pruebas de regresión para fechas y selectores.
 - El 28/12/2026, `npm audit` pasó de 15 avisos a 0 en la raíz y de 3 a 0 en la demo.
-- Se añadieron pruebas de regresión para React 18 y 19 y para la demo en Chrome.
 
-# [1.41.5](https://github.com/thelogicvalue/tabler-react/compare/v1.41.4...v1.41.5) (2021-07-20)
+# [2.0.0](https://github.com/thelogicvalue/tabler-react/compare/v.1.41.5...v2.0.0) (2026-12-17)
+
+- Migración a TypeScript y Vite. La biblioteca requiere React 18 o 19.
+- AG Grid 32, gráficos con ECharts y nuevo calendario desplegable.
+- Demo interactiva con documentación y pruebas automatizadas.
+
+# [1.41.5](https://github.com/thelogicvalue/tabler-react/compare/v.1.41.4...v.1.41.5) (2021-07-20)
 
 ### Bug Fixes
 - **Documentation:** Fix documentation issues.
